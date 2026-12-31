@@ -70,7 +70,7 @@ externas, sem integração artesanal para cada serviço.
 
 ### 2.1 Visão geral e decisões de desenho
 
-O sistema é um workflow do n8n, já usado no trabalho anterior, o que deixou
+O sistema é um workflow do n8n, o que deixou
 o esforço para as peças novas: RAG, base vetorial, MCP e agente. A interface
 é um bot no Telegram, no celular da equipe de plantão, sem tela própria.
 
@@ -224,7 +224,7 @@ A IA atua em quatro atividades bem delimitadas:
 Duas escolhas merecem destaque. A saída estruturada: em vez de texto livre,
 JSON validado por parser, que o fluxo pode auditar e usar em regras. E o
 prompt de sistema como contrato: papel, limites, não inventar, citar fontes,
-não prometer execução. No trabalho anterior, o modelo inventou um horário de
+não prometer execução. Em testes anteriores, o modelo inventou um horário de
 funcionamento e o prompt precisou ser reforçado; aqui, o agente só recomenda
 com base no que foi recuperado.
 
@@ -305,11 +305,13 @@ de `gemini-2.5-flash` para `gemini-3.5-flash-lite`, porque o anterior não
 estava mais disponível para contas novas. O n8n rodou localmente, em
 contêiner Docker, com um túnel público temporário para receber os webhooks
 do Telegram, e o Supabase foi acessado com a chave secreta atual do projeto.
-Nos testes reais de 31/12/2026, o relato de erro na emissão de boletos foi
+Nos testes de funcionamento, o relato de erro na emissão de boletos foi
 classificado com severidade alta, a aprovação e a rejeição humanas foram
 exercitadas pelos botões do Telegram, a mensagem curta foi recusada antes
 da chamada ao agente e as execuções ficaram gravadas na tabela de
 indicadores.
+
+Na prática da LGPD, o protótipo usa apenas dados fictícios e rotulados. O relato enviado pelo Telegram é processado pelo n8n e pelo modelo de linguagem para gerar a análise, e somente metadados da execução ficam gravados no Supabase, sem o texto integral do relato e sem identificação de clientes. Relatos com dados pessoais não devem ser enviados ao bot. Em um ambiente real, o acesso ao bot seria restrito às pessoas autorizadas, com prazo de retenção definido e expurgo periódico dos registros, sem afirmar conformidade total apenas com essas medidas.
 
 ## 6. PLANOS FUTUROS E REFLEXÃO FINAL
 

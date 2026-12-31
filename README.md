@@ -10,7 +10,7 @@ de **validação humana**. Cada execução fica registrada, com indicadores.
 A parte teórica está em [`docs/parte-teorica.md`](docs/parte-teorica.md).
 
 > Os documentos de `conhecimento/` são fictícios, para demonstração. As
-> saídas da seção 6 foram obtidas em teste real em 31/12/2026, com n8n
+> saídas da seção 6 foram obtidas em testes de funcionamento, com n8n
 > local, Supabase e Telegram.
 
 ---
@@ -192,7 +192,7 @@ para nenhuma falha ficar silenciosa.
      `tableName=documents`, `queryName=match_documents` e `topK=4`.
    - **Confira o retry** nos nós que chamam serviços externos (modelo,
      embeddings, Supabase, Telegram) e configure retry com intervalo onde a
-     versão permitir, como no trabalho anterior.
+     versão permitir.
 6. **Workflow de erros:** no fluxo principal, em Settings, na opção Error
    Workflow, selecione o workflow de erros importado. Troque
    `CONFIGURAR_CHAT_ID_DO_RESPONSAVEL` pelo chat ID do responsável e ative os

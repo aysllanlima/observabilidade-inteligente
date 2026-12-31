@@ -452,7 +452,7 @@
     },
     {
       "parameters": {
-        "content": "## Antes de ativar\nSelecionar as credenciais (Telegram, Gemini, Supabase), trocar CONFIGURAR_CHAT_ID_DO_APROVADOR e conferir a URL do MCP.\nRodar supabase/schema-gemini-768.sql e indexar com ingestao/ingerir.mjs.\nAtivar o workflow de erros e apontar ele em Settings > Error Workflow.",
+        "content": "## Antes de ativar\nSelecionar as credenciais (Telegram, Gemini, Supabase), trocar CONFIGURAR_CHAT_ID_DO_APROVADOR e conferir a URL do MCP.\nRodar supabase/schema-gemini-768.sql e indexar com ingestao/ingerir.mjs.\nAtivar o workflow de erros e apontá-lo em Settings > Error Workflow.",
         "height": 260,
         "width": 520
       },
