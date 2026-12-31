@@ -248,24 +248,40 @@ mensagem inválida e rejeição na aprovação, estão em
 
 ## 7. Evidências de funcionamento
 
-Preencher **após** configurar e testar com credenciais próprias, sem imagem
-fabricada. Salve cada print como PNG em `docs/evidencias/` e referencie por
-**caminho relativo**, como nas linhas comentadas abaixo. Não cole imagem no
-editor do GitHub: o endereço gerado é temporário, expira e o print some na
-avaliação (foi o desconto do trabalho anterior). Ao final, confira em janela
-anônima se cada imagem carrega e abre. Antes de capturar, tela limpa, sem
-credencial nem dado pessoal.
+Prints dos testes reais de 31/12/2026, salvos como arquivos em
+`docs/evidencias/` e referenciados por caminho relativo.
 
-<!-- Descomentar após salvar os prints em docs/evidencias/ -->
-<!-- ![Workflow principal no n8n](docs/evidencias/01-workflow-n8n.png) -->
-<!-- ![Conversa no Telegram, caso 1](docs/evidencias/02-telegram-caso1.png) -->
-<!-- ![Validação humana no Telegram](docs/evidencias/03-aprovacao-botoes.png) -->
-<!-- ![Servidor MCP e ferramentas](docs/evidencias/04-mcp-ferramentas.png) -->
-<!-- ![Indicadores no Supabase](docs/evidencias/05-supabase-indicadores.png) -->
+Workflow principal no n8n, em duas partes:
 
-- [x] Saídas reais dos casos coladas em [`exemplos/exemplos-teste.md`](exemplos/exemplos-teste.md)
-- [ ] Prints salvos como arquivos em `docs/evidencias/` e referenciados por caminho relativo
-- [ ] Repositório aberto em janela anônima, com todas as imagens carregando e abrindo ao clique
+![Workflow principal, parte 1](docs/evidencias/01-workflow-parte1.png)
+
+![Workflow principal, parte 2](docs/evidencias/01-workflow-parte2.png)
+
+Validação humana com botões e resposta após aprovação:
+
+![Botões de aprovação](docs/evidencias/02-aprovacao-botoes.png)
+
+![Resposta após aprovação](docs/evidencias/03-resposta-aprovada.png)
+
+Rejeição na validação humana:
+
+![Botões no caso de rejeição](docs/evidencias/04-rejeicao-botoes.png)
+
+![Resposta após rejeição](docs/evidencias/05-resposta-rejeitada.png)
+
+Mensagem inválida recusada antes da IA:
+
+![Mensagem inválida](docs/evidencias/06-mensagem-invalida.png)
+
+Execuções registradas e indicadores no Supabase:
+
+![Tabela de execuções](docs/evidencias/07-supabase-execucoes.png)
+
+![Indicadores resumidos](docs/evidencias/08-supabase-indicadores.png)
+
+Servidor MCP em execução:
+
+![Servidor MCP](docs/evidencias/09-servidor-mcp.png)
 
 ## 8. Indicadores de funcionamento
 
