@@ -1,22 +1,18 @@
 # Observabilidade Inteligente: Sistema de Monitoramento com RAG, MCP e Agentes de IA no n8n
 
-Projeto prático desenvolvido para a disciplina **Métricas e Monitoramento de
-Aplicações Low Code** (UniFECAF EAD). O sistema recebe o relato de um incidente
-pelo Telegram, recupera contexto de uma base de conhecimento vetorial
-(Supabase com PostgreSQL e pgvector), consulta ferramentas de monitoramento
-via MCP (Model Context Protocol), classifica a ocorrência, recomenda uma ação
-fundamentada nas fontes consultadas e somente executa passos relevantes depois
-de **validação humana**. Cada execução é registrada em tabela própria, com
-indicadores que permitem avaliar o funcionamento do fluxo.
+Projeto da disciplina **Métricas e Monitoramento de Aplicações Low Code**
+(UniFECAF EAD). O sistema recebe o relato de um incidente pelo Telegram,
+recupera contexto de uma base vetorial (Supabase, PostgreSQL e pgvector),
+consulta ferramentas de monitoramento via MCP, classifica a ocorrência,
+recomenda uma ação com base nas fontes e só executa passos relevantes depois
+de **validação humana**. Cada execução fica registrada, com indicadores.
 
 A parte teórica está em [`docs/parte-teorica.md`](docs/parte-teorica.md) e o
 roteiro do vídeo pitch em [`docs/roteiro-pitch.md`](docs/roteiro-pitch.md).
 
-> **Nota de transparência:** os documentos da base de conhecimento, na pasta
-> `conhecimento/`, são fictícios e servem para demonstração. As capturas de
-> tela e as saídas reais devem ser geradas na configuração com as credenciais
-> de quem executa, conforme a seção 7 deste README. Nenhum print e nenhum
-> resultado de teste é fabricado neste repositório.
+> Os documentos de `conhecimento/` são fictícios, para demonstração. Prints
+> e saídas reais são gerados na configuração de quem executa (seção 7);
+> nenhum resultado aqui é fabricado.
 
 ---
 
@@ -25,19 +21,16 @@ roteiro do vídeo pitch em [`docs/roteiro-pitch.md`](docs/roteiro-pitch.md).
 **Processo:** monitoramento e apoio operacional de aplicações low-code e
 automações mantidas por uma equipe de tecnologia.
 
-**Problema identificado:** quando uma automação falha, a informação necessária
-para diagnosticar está espalhada. O alerta chega por um canal, o histórico de
-incidentes semelhantes está em outro sistema e o procedimento de correção
-(runbook) está em um documento que somente uma pessoa da equipe conhece. O
-monitoramento tradicional avisa que algo quebrou, mas não ajuda a responder o
-que quebrou, se já aconteceu antes, qual é o impacto e qual é o próximo passo
-seguro. Com isso, o tempo de diagnóstico supera o tempo de correção e a
-análise depende de especialistas.
+**Problema identificado:** quando uma automação falha, a informação para
+diagnosticar está espalhada: o alerta chega por um canal, o histórico de
+incidentes está em outro sistema e o runbook, num documento que só uma pessoa
+conhece. O monitoramento tradicional avisa que quebrou, mas não diz o que
+quebrou, se já aconteceu antes nem qual é o próximo passo seguro. O tempo de
+diagnóstico acaba maior que o de correção.
 
 ## 2. Solução desenvolvida
 
-A solução é um workflow do n8n, de ponta a ponta, organizado nas seguintes
-etapas:
+Workflow do n8n, de ponta a ponta:
 
 1. **Entrada:** a equipe descreve o incidente em linguagem natural em um bot
    do Telegram.
@@ -60,11 +53,8 @@ etapas:
    agente e um workflow de erros separado, acionado por Error Trigger, como
    rede de segurança.
 
-A decisão de validar a entrada antes da IA segue a mesma lógica aplicada no
-trabalho anterior do autor: entradas inválidas não devem consumir APIs
-externas nem gerar custo. A decisão de exigir validação humana segue o
-princípio de que a IA recomenda e a pessoa decide, o que limita o impacto de
-uma recomendação incorreta.
+Validar antes da IA evita gastar cota com entrada inválida, como no trabalho
+anterior. E a IA recomenda, a pessoa decide.
 
 ## 3. Arquitetura da solução
 
@@ -112,18 +102,14 @@ flowchart TD
 | Registrar execução e indicadores | `supabase` (create) | Grava a execução na tabela `execucoes` |
 | Tratar erro | `code` (saída de erro do agente) | Registra a falha com a etapa em que ocorreu e responde ao usuário sem derrubar o atendimento |
 
-O workflow de erros, em
-`workflow/observabilidade-inteligente-erros.workflow.json`, segue a sequência
-Error Trigger, formatação do alerta e envio ao Telegram do responsável. Ele
-cobre falhas não previstas no fluxo principal, para que nenhuma falha fique
-silenciosa.
+O workflow de erros (`workflow/observabilidade-inteligente-erros.workflow.json`)
+é Error Trigger, formatação do alerta e envio ao Telegram do responsável,
+para nenhuma falha ficar silenciosa.
 
-> **Confira na importação:** os nomes de parâmetros dos nós MCP Client Tool e
-> Supabase Vector Store variam entre versões do n8n. O JSON usa os nomes
-> documentados nas versões recentes. Se algum campo vier vazio após a
-> importação, preencha pela interface seguindo o Quadro 1 e a nota adesiva
-> dentro do próprio workflow. O mesmo cuidado vale para os botões de
-> aprovação, que usam a URL de retomada do nó Wait (`$execution.resumeUrl`).
+> **Confira na importação:** nomes de parâmetros dos nós MCP Client Tool e
+> Supabase Vector Store variam entre versões do n8n. Se algum campo vier
+> vazio, preencha pela interface seguindo o Quadro 1 e a nota adesiva do
+> workflow. Vale o mesmo para os botões de aprovação (`$execution.resumeUrl`).
 
 ## 4. Tecnologias, modelos e integrações
 
@@ -138,8 +124,6 @@ silenciosa.
 | Supabase (PostgreSQL e pgvector) | Base vetorial, função `match_documents`, tabela `execucoes` e visões de indicadores, com RLS ligada |
 | Servidor MCP incluído no repositório | Node.js com o SDK oficial do protocolo, transporte Streamable HTTP. Expõe `consultar_status_servico`, `listar_execucoes_recentes` e `verificar_saude_integracao`, todas somente leitura sobre dados de demonstração |
 | Documentos em `conhecimento/` | Fontes de conhecimento de demonstração, indexadas com chunking no Supabase |
-
-Para subir o servidor MCP, execute `cd mcp-server && npm install && npm start`.
 
 ## 5. Como configurar e executar
 
@@ -158,13 +142,10 @@ Para subir o servidor MCP, execute `cd mcp-server && npm install && npm start`.
      -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n
    ```
 
-   As duas variáveis de webhook são passadas por compatibilidade entre
-   versões do n8n: `N8N_WEBHOOK_URL` nas recentes e `WEBHOOK_URL` nas
-   anteriores. No PowerShell do Windows, rode o `docker run` em uma linha só,
-   sem as barras invertidas de continuação. Se usar um túnel temporário, a URL
-   muda a cada reinício do túnel. Nesse caso, recrie o contêiner com a URL
-   nova, pois um simples restart mantém as variáveis antigas, e republique o
-   workflow.
+   As duas variáveis de webhook são por compatibilidade entre versões do
+   n8n. No PowerShell, rode o `docker run` em uma linha só. Se o túnel mudar
+   de URL, recrie o contêiner com a URL nova (restart mantém as variáveis
+   antigas) e republique o workflow.
 
 2. Conta no Supabase com projeto criado, chave da API do Gemini criada no
    Google AI Studio e um bot do Telegram criado com o @BotFather.
@@ -173,18 +154,16 @@ Para subir o servidor MCP, execute `cd mcp-server && npm install && npm start`.
 ### 5.2 Passo a passo
 
 1. **Banco de dados:** no SQL Editor do Supabase, execute
-   [`supabase/schema-gemini-768.sql`](supabase/schema-gemini-768.sql) inteiro,
-   que é o schema padrão do projeto, com `vector(768)` para os embeddings do
-   Gemini. Ele cria a extensão
-   pgvector, a tabela `documents`, a função `match_documents`, a tabela
-   `execucoes` e as visões de indicadores, com RLS ligada.
+   [`supabase/schema-gemini-768.sql`](supabase/schema-gemini-768.sql) inteiro
+   (schema padrão, `vector(768)`). Ele cria pgvector, `documents`,
+   `match_documents`, `execucoes` e as visões de indicadores, com RLS.
 2. **Indexação da base de conhecimento:** rode o script de ingestão incluído,
    que faz chunking, gera embeddings e grava no Supabase de forma idempotente:
    `EMBEDDING_PROVIDER=gemini GEMINI_API_KEY=... SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node ingestao/ingerir.mjs`.
    Antes, o comando `node ingestao/ingerir.mjs --dry-run` mostra os 12 chunks
    sem enviar nada. Confira com `select count(*) from public.documents;`,
-   que deve retornar valor maior que zero. Detalhes e alternativa via
-   workflow n8n estão em [`conhecimento/README.md`](conhecimento/README.md).
+   que deve retornar valor maior que zero. Detalhes em
+   [`conhecimento/README.md`](conhecimento/README.md).
 3. **Importação dos workflows:** no n8n, em Workflows, use a opção Import
    from File para importar
    `workflow/observabilidade-inteligente.workflow.json` e
@@ -210,13 +189,9 @@ Para subir o servidor MCP, execute `cd mcp-server && npm install && npm start`.
      [`mcp-server/README.md`](mcp-server/README.md).
    - Confira o modelo, a temperatura e os parâmetros do Vector Store:
      `tableName=documents`, `queryName=match_documents` e `topK=4`.
-   - **Confira as novas tentativas (retry) nos nós que chamam serviços
-     externos** depois da importação, principalmente modelo de linguagem,
-     embeddings, Supabase e Telegram. Se a versão do n8n permitir, configure
-     retry com intervalo nos nós críticos, como foi feito no trabalho
-     anterior do autor, e registre a configuração adotada. Chamadas externas
-     oscilam por rede, limite de uso e indisponibilidade, e o retry evita que
-     uma falha transitória derrube o atendimento.
+   - **Confira o retry** nos nós que chamam serviços externos (modelo,
+     embeddings, Supabase, Telegram) e configure retry com intervalo onde a
+     versão permitir, como no trabalho anterior.
 6. **Workflow de erros:** no fluxo principal, em Settings, na opção Error
    Workflow, selecione o workflow de erros importado. Troque
    `CONFIGURAR_CHAT_ID_DO_RESPONSAVEL` pelo chat ID do responsável e ative os
@@ -240,8 +215,7 @@ Exemplo de entrada do cenário 1, pelo Telegram:
 > O fluxo de emissão de boletos parou de responder desde as 9h e os clientes
 > estão reclamando que o boleto não chega.
 
-Formato da saída esperada. O conteúdo real depende do modelo e da base, e
-deve ser substituído pela saída obtida no teste:
+Formato da saída esperada (substituir pela saída real do teste):
 
 ```
 Incidente classificado: indisponibilidade (severidade alta)
@@ -260,36 +234,20 @@ mensagem inválida e rejeição na aprovação, estão em
 
 ## 7. Evidências de funcionamento
 
-Esta seção deve ser preenchida **após** a configuração e os testes com
-credenciais próprias. Não use imagens fabricadas.
-
-**Como registrar os prints, para que eles continuem acessíveis na avaliação:**
-salve cada captura como arquivo PNG dentro da pasta `docs/evidencias/` deste
-repositório e referencie o arquivo no README por **caminho relativo**, como
-nos placeholders comentados abaixo. Não cole as imagens diretamente no
-editor do GitHub: imagens coladas dessa forma ficam com endereços temporários
-e assinados, que expiram, e quem avalia depois não consegue abrir os prints.
-Foi exatamente esse o desconto recebido pelo autor no trabalho anterior. Ao
-final, abra o repositório em janela anônima, confirme que cada imagem carrega
-e clique em cada uma para verificar que ela abre.
-
-Confira também a tela limpa antes de capturar: nenhuma credencial, token ou
-dado pessoal pode aparecer. O passo a passo está em
+Preencher **após** configurar e testar com credenciais próprias, sem imagem
+fabricada. Salve cada print como PNG em `docs/evidencias/` e referencie por
+**caminho relativo**, como nas linhas comentadas abaixo. Não cole imagem no
+editor do GitHub: o endereço gerado é temporário, expira e o print some na
+avaliação (foi o desconto do trabalho anterior). Ao final, confira em janela
+anônima se cada imagem carrega e abre. Antes de capturar, tela limpa, sem
+credencial nem dado pessoal. Passo a passo em
 [`docs/evidencias/README.md`](docs/evidencias/README.md).
 
-<!-- 01-workflow-n8n.png: workflow principal completo no n8n, sem nó de credencial aberto -->
+<!-- Descomentar após salvar os prints em docs/evidencias/ -->
 <!-- ![Workflow principal no n8n](docs/evidencias/01-workflow-n8n.png) -->
-
-<!-- 02-telegram-caso1.png: conversa do caso 1, com relato, classificação, contexto e desfecho -->
 <!-- ![Conversa no Telegram, caso 1](docs/evidencias/02-telegram-caso1.png) -->
-
-<!-- 03-aprovacao-botoes.png: mensagem de validação humana com botões Aprovar e Rejeitar -->
 <!-- ![Validação humana no Telegram](docs/evidencias/03-aprovacao-botoes.png) -->
-
-<!-- 04-mcp-ferramentas.png: servidor MCP rodando e ferramentas visíveis no nó MCP Client Tool -->
 <!-- ![Servidor MCP e ferramentas](docs/evidencias/04-mcp-ferramentas.png) -->
-
-<!-- 05-supabase-indicadores.png: tabela execucoes e visão indicadores_resumo no Supabase -->
 <!-- ![Indicadores no Supabase](docs/evidencias/05-supabase-indicadores.png) -->
 
 - [ ] Saídas reais dos casos coladas em [`exemplos/exemplos-teste.md`](exemplos/exemplos-teste.md)
@@ -314,9 +272,8 @@ nas visões SQL `indicadores_resumo` e `indicadores_por_categoria`.
 | Mensagens inválidas e aprovações expiradas | Registros com o `desfecho` correspondente | Qualidade da entrada e gargalo de aprovação humana |
 | Ocorrências por categoria e severidade | Visão `indicadores_por_categoria` | Onde os incidentes se concentram |
 
-Inclusive as tentativas que não viram caso, como mensagem curta demais e
-aprovação que expira após 4 horas, são registradas, porque também são sinal
-de funcionamento do sistema.
+Mensagem inválida e aprovação expirada também são registradas: são sinal de
+funcionamento, não ruído.
 
 ## 9. Segurança de credenciais, dados e integrações
 
@@ -326,42 +283,30 @@ de funcionamento do sistema.
 2. **Supabase:** as tabelas têm RLS ligada. A service_role key é usada somente
    pelo n8n, no servidor, e nunca é exposta a cliente nem publicada em
    prints.
-3. **OWASP para IA generativa:** a mensagem do usuário e os documentos
-   recuperados são tratados como dados, e não como instruções, o que mitiga
-   injeção de prompt. A saída do modelo é validada por schema antes de
-   qualquer decisão, o que mitiga confiança excessiva. As ferramentas MCP
-   expostas são somente as configuradas no nó, todas de leitura, e a validação
-   humana é a última barreira antes de ações relevantes.
-4. **Aprovação:** os botões usam a URL de retomada do Wait. O chat do
-   aprovador deve ser tratado como canal privilegiado, com participação
-   limitada. Em produção, o correto é validar a identidade de quem aprova, por
-   callback assinado ou usuário autorizado, em vez de confiar somente no
-   link. Essa limitação é reconhecida na seção 11.
-5. **Dados pessoais:** não envie dados pessoais de clientes ao bot nem os
-   grave na base de conhecimento. A tabela `execucoes` guarda apenas
-   metadados do caso. Em linha com a minimização de dados, o relato enviado
-   ao modelo deve conter somente o necessário para classificar o incidente.
-6. **Tela limpa em prints e vídeo:** confira os nós abertos e as abas do
-   navegador antes de capturar. Nenhuma credencial, token ou dado pessoal
-   pode aparecer.
+3. **OWASP para IA generativa:** mensagem do usuário e documentos
+   recuperados são dados, não instruções (injeção de prompt). A saída do
+   modelo é validada por schema (confiança excessiva), as ferramentas MCP
+   são só as configuradas, de leitura, e a validação humana é a última
+   barreira.
+4. **Aprovação:** os botões usam a URL de retomada do Wait; trate o chat do
+   aprovador como canal privilegiado. Em produção, valide a identidade de
+   quem aprova em vez de confiar só no link (limitação na seção 11).
+5. **Dados pessoais:** não envie dados de clientes ao bot nem à base. A
+   tabela `execucoes` guarda só metadados, e o relato ao modelo, só o
+   necessário para classificar. Em prints e vídeo, tela limpa.
 
 ## 10. Custo estimado e provedor de IA
 
-O provedor escolhido é o Google Gemini, com `gemini-2.5-flash` como modelo
-de linguagem do agente e `text-embedding-004` para os embeddings, com 768
-dimensões. Por isso o schema padrão é
-[`supabase/schema-gemini-768.sql`](supabase/schema-gemini-768.sql) e a
-ingestão roda com `EMBEDDING_PROVIDER=gemini` e `GEMINI_API_KEY`.
+Provedor: Google Gemini, `gemini-2.5-flash` no agente e
+`text-embedding-004` (768 dimensões) nos embeddings. Por isso o schema
+padrão é [`supabase/schema-gemini-768.sql`](supabase/schema-gemini-768.sql)
+e a ingestão roda com `EMBEDDING_PROVIDER=gemini`.
 
-1. **Chave e custo:** a chave é a da API do Gemini, criada no Google AI
-   Studio, com cotas e limites próprios. A assinatura Google AI Pro do
-   aplicativo Gemini é separada e não vira crédito ou cota de API. A API do
-   Gemini tem cota gratuita para uso de desenvolvimento, mas isso não é
-   promessa de gratuidade total: confira limites e preços vigentes no Google
-   AI Studio antes de testar e defina um teto de uso. Para este protótipo,
-   com base de demonstração de 12 chunks e poucos casos de teste, o consumo
-   esperado é pequeno. O gasto real depende de quantas vezes o agente chama
-   ferramentas, com limite de 8 iterações.
+1. **Chave e custo:** a chave é da API do Gemini (Google AI Studio), com
+   cotas próprias; a assinatura Google AI Pro do aplicativo é separada e não
+   vira cota de API. Confira limites e preços vigentes e defina um teto de
+   uso. Com 12 chunks e poucos casos de teste, o consumo esperado é pequeno;
+   o gasto depende das chamadas a ferramentas (limite de 8 iterações).
 2. **Coerência de dimensão:** `text-embedding-004` gera **768 dimensões**.
    Ingestão e busca precisam usar o mesmo modelo e a mesma dimensão, pois
    vetores de modelos diferentes não são comparáveis. Trocar de provedor
@@ -374,17 +319,13 @@ ingestão roda com `EMBEDDING_PROVIDER=gemini` e `GEMINI_API_KEY`.
 
 ## 11. Limitações conhecidas
 
-Em transparência com quem avalia, registram-se os limites da versão atual:
-
 1. A execução da ação aprovada é **simulada**, em um nó Code. Em produção,
    esse nó deve ser substituído pela chamada real à API interna, mantendo a
    validação humana antes dela.
 2. A base de conhecimento é de **demonstração**. A qualidade das respostas
    depende de runbooks reais e atualizados.
-3. As ferramentas MCP retornam **dados de demonstração**, identificados como
-   tal em cada resposta. Em produção, as funções de dados do `mcp-server/`
-   chamariam as APIs reais de status e logs. Sem o servidor no ar, o agente
-   trabalha somente com RAG.
+3. As ferramentas MCP retornam **dados de demonstração**, identificados em
+   cada resposta. Sem o servidor no ar, o agente trabalha só com RAG.
 4. A aprovação por link do Wait **não autentica o aprovador**. É aceitável no
    protótipo e insuficiente para produção.
 5. Os parâmetros de alguns nós variam entre versões do n8n e precisam ser
@@ -412,10 +353,7 @@ Em transparência com quem avalia, registram-se os limites da versão atual:
 └── docs/
     ├── parte-teorica.md / .pdf
     ├── roteiro-pitch.md
-    ├── AUDITORIA-ROTEIRO.md                             # exigência e evidência
-    ├── evidencias/                                      # prints reais, como arquivos
-    ├── APRENDIZADO.md                                   # estudo e defesa do trabalho
-    └── CHECKLIST-ENTREGA.md
+    └── evidencias/                                      # prints reais, como arquivos
 ```
 
 ## 13. Referências

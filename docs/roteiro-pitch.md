@@ -1,25 +1,15 @@
 # Roteiro final do vídeo pitch: Observabilidade Inteligente
 
-Meta de duração: **3min30**, dentro do limite de 4 minutos do roteiro da
-disciplina. Leia o roteiro em voz alta uma vez antes de gravar e corte o que
-soar robótico. A sua voz natural vale mais que o texto perfeito.
+Meta: **3min30**, dentro do limite de 4 minutos. Leia em voz alta uma vez
+antes de gravar e corte o que soar robótico.
 
-Duas orientações de apresentação, vindas do feedback do trabalho anterior:
+Do feedback do trabalho anterior: reduza o "né" e faça pequenas pausas no
+lugar (marcadas como [pausa] abaixo). Apresente três cenários (principal com
+aprovação, rejeição ou contexto insuficiente, mensagem inválida) e confira
+o resultado na tabela de execuções. Só afirme o que estiver funcionando: se
+algo não estiver configurado, como o MCP, diga isso em uma frase.
 
-1. **Reduza o uso de "né" e faça pequenas pausas no lugar dele.** A pausa
-   deixa a fala mais firme e dá tempo para quem assiste acompanhar a
-   demonstração. Marque as pausas no roteiro com reticências ou com a
-   indicação [pausa] e treine esses pontos.
-2. **Apresente três cenários e confira o resultado final**, como no vídeo
-   anterior: cenário principal com aprovação, cenário de rejeição ou de
-   contexto insuficiente e cenário de mensagem inválida. Ao final, mostre a
-   conferência na tabela de execuções e nos indicadores.
-
-Somente afirme o que estiver funcionando na sua demonstração. Se algo não
-estiver configurado, como o servidor MCP, diga isso com honestidade em uma
-frase, em vez de fingir.
-
-## 0:00 a 0:30: Problema
+## 0:00-0:30: Problema
 
 > "Quando uma aplicação low-code falha, o alerta costuma chegar solto. [pausa]
 > A gente sabe que quebrou, mas não sabe por quê, nem o que já foi tentado
@@ -28,7 +18,7 @@ frase, em vez de fingir.
 > que recebe o incidente, busca contexto em uma base de conhecimento e sugere
 > a ação, com validação humana antes de qualquer passo relevante."
 
-## 0:30 a 1:10: Solução e arquitetura
+## 0:30-1:10: Solução e arquitetura
 
 > "O fluxo roda no n8n. A entrada é um bot no Telegram: a equipe descreve o
 > incidente em linguagem natural, o fluxo valida a mensagem e um agente de IA
@@ -39,16 +29,12 @@ frase, em vez de fingir.
 > repositório um servidor MCP somente leitura, com ferramentas de status de
 > serviço e de execuções recentes, que o agente chama antes de concluir."
 
-**Na tela:** o workflow inteiro no n8n, com zoom rápido nos blocos de entrada,
-agente, RAG e MCP, aprovação e registro. Não abra nenhum nó com credencial
-visível. Explique em uma frase o papel de cada serviço integrado, como foi
-valorizado no vídeo anterior.
+**Na tela:** o workflow inteiro, com zoom rápido em entrada, agente, RAG e
+MCP, aprovação e registro. Não abra nó com credencial visível.
 
-## 1:10 a 2:30: Demonstração prática, com três cenários
+## 1:10-2:30: Demonstração prática, com três cenários
 
-Grave a demonstração de verdade, com casos da base de demonstração. Se alguma
-resposta demorar, corte a espera na edição e diga o tempo real. Isso vira
-indicador, e não motivo de vergonha.
+Se alguma resposta demorar, corte a espera na edição e diga o tempo real.
 
 ### Cenário 1: incidente principal, com aprovação (cerca de 50 segundos)
 
@@ -64,7 +50,7 @@ indicador, e não motivo de vergonha.
 
 ### Cenário 2: rejeição ou contexto insuficiente (cerca de 20 segundos)
 
-Escolha um dos dois, conforme o que estiver mais estável no teste:
+Escolha um dos dois, conforme o teste:
 
 > "No segundo caso, eu rejeito a ação recomendada. [pausa] Nada é executado, e
 > o desfecho fica registrado como rejeição, para escalação humana."
@@ -81,7 +67,7 @@ Ou, para contexto insuficiente:
 > mais detalhes sem chamar a IA, e registra a tentativa como mensagem
 > inválida."
 
-## 2:30 a 3:10: Monitoramento, confiabilidade e conferência final
+## 2:30-3:10: Monitoramento, confiabilidade e conferência final
 
 > "Cada execução fica registrada no Supabase: categoria, severidade,
 > confiança, tempo de processamento, se precisou de aprovação e o desfecho.
@@ -92,10 +78,10 @@ Ou, para contexto insuficiente:
 > alertando o responsável, e as credenciais ficam fora do workflow exportado,
 > seguindo as orientações da OWASP para aplicações com IA."
 
-**Na tela:** tabela `execucoes` ou visão `indicadores_resumo`, mostrando as
-linhas dos três cenários. Não mostre chaves nem dados pessoais.
+**Na tela:** tabela `execucoes` ou visão `indicadores_resumo`, com as linhas
+dos três cenários. Sem chaves nem dados pessoais.
 
-## 3:10 a 3:30: Benefícios e fecho
+## 3:10-3:30: Benefícios e fecho
 
 > "O resultado é um monitoramento que não só avisa que quebrou. [pausa] Ele
 > explica, contextualiza e propõe o próximo passo, mantendo o humano no
@@ -104,18 +90,16 @@ linhas dos três cenários. Não mostre chaves nem dados pessoais.
 
 ## Checklist de gravação e upload
 
-- [ ] Tela limpa: nenhuma credencial, token, email pessoal ou dado pessoal
-      aparece. Confira os nós do n8n abertos, as abas do navegador e as
-      notificações. O vídeo anterior foi removido pelo YouTube por dado
-      pessoal na tela, e depois restaurado.
+- [ ] Tela limpa: nenhuma credencial ou dado pessoal aparece. Confira nós
+      abertos, abas e notificações (o vídeo anterior já foi removido pelo
+      YouTube por isso).
 - [ ] Três cenários testados antes da gravação: principal com aprovação,
       rejeição ou contexto insuficiente e mensagem inválida.
 - [ ] Servidor MCP no ar, com `cd mcp-server && npm start`, e ferramentas
       visíveis no agente.
 - [ ] Base indexada, com `select count(*) from public.documents;` igual a 12.
 - [ ] Áudio audível no celular, sem eco forte.
-- [ ] Roteiro lido em voz alta uma vez antes de gravar, com pausas treinadas
-      no lugar de "né".
+- [ ] Roteiro lido em voz alta, pausas treinadas no lugar de "né".
 - [ ] Duração total de até 4 minutos, com meta de 3min30.
 - [ ] Upload como não listado, no YouTube, no Loom ou no Drive.
 - [ ] Link testado em janela anônima, sem login. É assim que o professor abre.

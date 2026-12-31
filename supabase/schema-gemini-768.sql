@@ -1,15 +1,8 @@
--- VARIANTE GEMINI (768 dimensões): use ESTE arquivo em vez de schema.sql se
--- os embeddings forem do Google Gemini (text-embedding-004). Não rode os dois.
--- Observabilidade Inteligente — schema do Supabase (PostgreSQL + pgvector)
--- Rode no SQL Editor do Supabase, na ordem, antes de importar/indexar no n8n.
--- Nenhuma credencial neste arquivo.
+-- Schema Supabase (pgvector), variante Gemini: vector(768), text-embedding-004.
+-- Rode no SQL Editor. Não rode junto com schema.sql (1536, OpenAI).
 
--- 1) Extensão vetorial
 create extension if not exists vector;
 
--- 2) Base de conhecimento (documentos indexados para RAG)
---    embedding com 768 dimensões = text-embedding-004 (Google Gemini).
---    Se trocar o modelo de embeddings, ajuste a dimensão aqui e reindexe.
 create table if not exists public.documents (
   id         bigserial primary key,
   content    text not null,
@@ -17,15 +10,12 @@ create table if not exists public.documents (
   embedding  vector(768)
 );
 
--- Índice de similaridade (cosseno). Para bases pequenas o índice é opcional,
--- mas já deixa a estrutura pronta para crescer.
 create index if not exists documents_embedding_idx
   on public.documents
   using ivfflat (embedding vector_cosine_ops)
   with (lists = 100);
 
--- 3) Função de busca por similaridade usada pelo nó Supabase Vector Store do n8n
---    (parâmetro "Query Name" = match_documents).
+-- busca por similaridade (Query Name no n8n: match_documents)
 create or replace function public.match_documents (
   query_embedding vector(768),
   match_count int default 4,
@@ -53,7 +43,6 @@ begin
 end;
 $$;
 
--- 4) Registro de execuções (indicadores do próprio sistema)
 create table if not exists public.execucoes (
   id                  bigserial primary key,
   recebido_em         timestamptz not null default now(),
@@ -72,7 +61,6 @@ create table if not exists public.execucoes (
 
 alter table public.execucoes add column if not exists etapa text;
 
--- 5) Indicadores (visões para acompanhar o funcionamento)
 create or replace view public.indicadores_resumo as
 select
   count(*)                                                   as total_execucoes,
@@ -98,12 +86,6 @@ from public.execucoes
 group by categoria, severidade
 order by ocorrencias desc;
 
--- 6) Segurança: Row Level Security ligada.
---    O n8n conecta com a service_role key (guardada só nas credenciais do n8n),
---    que ignora RLS. Sem políticas públicas, anon/authenticated não leem nada.
+-- RLS ligada; o n8n usa service_role, que ignora RLS.
 alter table public.documents enable row level security;
 alter table public.execucoes enable row level security;
-
--- Conferência rápida (opcional):
--- select count(*) from public.documents;
--- select * from public.indicadores_resumo;

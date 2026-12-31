@@ -1,4 +1,4 @@
-# Runbook — Falha na emissão de boletos (demonstração)
+# Runbook - Falha na emissão de boletos (demonstração)
 
 Serviço: faturamento / emissão de cobrança. Categoria: indisponibilidade.
 

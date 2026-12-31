@@ -1,4 +1,4 @@
-# Runbook — Erro de integração com CRM (demonstração)
+# Runbook - Erro de integração com CRM (demonstração)
 
 Serviço: sincronização de clientes com o CRM. Categoria: erro_de_integracao.
 

@@ -1,10 +1,9 @@
-# Evidências de funcionamento — prints reais (preencher dias 28/29)
+# Evidências de funcionamento - prints reais
 
 Salve os prints **nesta pasta**, com os nomes abaixo, e descomente as linhas
-correspondentes na seção "Evidências de funcionamento" do `README.md` da raiz.
-**Tela limpa sempre:** nenhuma credencial, token, chave, e-mail pessoal ou
-dado pessoal visível — confira nós abertos no n8n, abas e notificações antes
-de capturar.
+correspondentes na seção 7 do `README.md` da raiz. Antes de capturar,
+confira nós abertos, abas e notificações: nenhuma credencial ou dado
+pessoal pode aparecer.
 
 | Arquivo | O que mostrar | Legenda sugerida |
 |---|---|---|

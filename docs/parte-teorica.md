@@ -22,86 +22,62 @@ de evolução do sistema para um ambiente real.
 
 ## SUMÁRIO EXECUTIVO
 
-O presente trabalho documenta o planejamento e a implementação de um sistema
-de monitoramento e apoio operacional intitulado Observabilidade Inteligente.
-Orquestrado na plataforma n8n, o sistema recebe a descrição de um incidente
-pelo Telegram, valida a entrada antes de acionar a inteligência artificial,
-recupera contexto de uma base de conhecimento vetorial no Supabase, com
-PostgreSQL e pgvector, consulta ferramentas de monitoramento por meio de um
-servidor MCP incluído no repositório, classifica a ocorrência com saída
-estruturada em JSON, recomenda uma ação fundamentada nas fontes consultadas e
-somente executa passos relevantes depois de validação humana, com botões de
-aprovação e limite de espera de 4 horas. Cada execução é registrada na tabela
-`execucoes`, sobre a qual visões SQL calculam indicadores como taxa de
-sucesso, tempo médio de processamento, confiança média e percentual de casos
-sem contexto suficiente. O projeto incorpora validação preventiva de entrada,
-tratamento de erros no fluxo principal e em workflow separado, proteção de
-credenciais fora do código e mitigações dos riscos descritos pela OWASP para
-aplicações com IA generativa. Em transparência, registra-se que os documentos
-da base de conhecimento e os dados retornados pelas ferramentas MCP são de
-demonstração, e que a execução da ação aprovada é simulada no protótipo.
+Este trabalho documenta o Observabilidade Inteligente, sistema de
+monitoramento e apoio operacional orquestrado no n8n. Ele recebe a descrição
+de um incidente pelo Telegram, valida a entrada antes de acionar a IA,
+recupera contexto de uma base vetorial no Supabase (PostgreSQL e pgvector),
+consulta ferramentas de monitoramento por um servidor MCP incluído no
+repositório, classifica a ocorrência com saída estruturada em JSON e
+recomenda uma ação com base nas fontes. Passos relevantes só são executados
+depois de validação humana, com botões de aprovação e limite de 4 horas.
+Cada execução fica na tabela `execucoes`, e visões SQL calculam taxa de
+sucesso, tempo médio, confiança média e percentual de casos sem contexto
+suficiente. Há ainda tratamento de erros no fluxo e em workflow separado,
+credenciais fora do código e mitigações da OWASP para IA generativa. A base
+de conhecimento e os dados do MCP são de demonstração, e a execução da ação
+aprovada é simulada.
 
 ## 1. CONTEXTUALIZAÇÃO DO DESAFIO
 
 ### 1.1 Problema de monitoramento identificado
 
-Empresas que operam aplicações low-code e automações acumulam um problema
-silencioso. Quando algo falha, a informação necessária para entender a falha
-está espalhada. O alerta chega por um canal, o histórico de incidentes
-semelhantes está em outro sistema, o procedimento de correção (runbook) está
-em um documento que somente uma pessoa da equipe conhece, e o registro do que
-já foi tentado depende da memória de quem atendeu da última vez. O resultado é
-um monitoramento que avisa que quebrou, mas não ajuda a responder as perguntas
-que importam: o que quebrou, já aconteceu antes, qual é o impacto e qual é o
-próximo passo seguro.
+Quando uma automação falha, a informação para entender a falha está
+espalhada: o alerta chega por um canal, o histórico de incidentes está em
+outro sistema, o runbook está num documento que só uma pessoa conhece e o
+registro do que já foi tentado depende da memória de quem atendeu. O
+monitoramento avisa que quebrou, mas não responde o que quebrou, se já
+aconteceu antes, qual é o impacto e qual é o próximo passo seguro.
 
-Esse cenário aparece com frequência em equipes pequenas que mantêm muitas
-automações. Cada fluxo de integração, cada bot e cada processo automatizado é
-um ponto de falha potencial, e a quantidade de fluxos cresce mais rápido do
-que a equipe consegue documentar e acompanhar. A análise de cada ocorrência
-vira um trabalho manual de procura em logs, de releitura de conversas e de
-perguntas a quem sabe como o sistema funciona. Com isso, o tempo de
-diagnóstico passa a ser maior do que o tempo de correção.
+Em equipes pequenas com muitas automações, isso é rotina: os fluxos crescem
+mais rápido que a documentação, e cada ocorrência vira procura manual em
+logs e conversas. O tempo de diagnóstico passa a ser maior que o de
+correção.
 
 ### 1.2 Importância de integrar dados, IA e automação
 
-A proposta deste trabalho é atacar exatamente esse gargalo. Em vez de um
-chatbot genérico que apenas responde perguntas, o Observabilidade Inteligente
-é um fluxo de automação que recebe a descrição de um incidente, recupera
-contexto relevante de uma base de conhecimento, com runbooks, incidentes
-anteriores e procedimentos, classifica a ocorrência, recomenda uma ação
-fundamentada nas fontes consultadas e somente executa passos relevantes depois
-de validação humana. Cada execução fica registrada, com indicadores que
-permitem avaliar se o sistema está funcionando bem, porque monitorar o próprio
-monitoramento também faz parte do problema.
+A proposta ataca esse gargalo. Em vez de um chatbot genérico, é um fluxo de
+automação: recebe o incidente, recupera contexto da base de conhecimento
+(runbooks e incidentes anteriores), classifica, recomenda com base nas fontes
+e só executa passo relevante depois de validação humana. Cada execução fica
+registrada, com indicadores do próprio sistema.
 
-A integração entre dados, IA e automação é o que torna isso viável. A automação
-no n8n garante o processo, com entrada padronizada, etapas encadeadas, registro
-e tratamento de erro. A IA generativa contribui com interpretação de linguagem
-natural, classificação e síntese. O RAG ancora as respostas em documentos
-reais da organização, reduzindo respostas inventadas. O MCP padroniza como o
-agente acessa ferramentas externas, sem acoplar o fluxo a uma integração
-artesanal para cada serviço.
+Cada peça tem um papel: o n8n garante o processo (entrada padronizada, etapas,
+registro, erro); a IA interpreta, classifica e sintetiza; o RAG ancora as
+respostas em documentos reais; o MCP padroniza o acesso a ferramentas
+externas, sem integração artesanal para cada serviço.
 
 ## 2. ARQUITETURA DA SOLUÇÃO
 
 ### 2.1 Visão geral e decisões de desenho
 
-O sistema foi construído como um workflow do n8n, plataforma low-code de
-automação já utilizada pelo autor no trabalho anterior, o que permitiu
-concentrar o esforço nas peças novas: RAG, base vetorial, MCP e agente de IA.
-A interface de entrada e saída é um bot no Telegram, canal simples, disponível
-no celular da equipe de plantão e sem necessidade de desenvolver uma tela
-própria.
+O sistema é um workflow do n8n, já usado no trabalho anterior, o que deixou
+o esforço para as peças novas: RAG, base vetorial, MCP e agente. A interface
+é um bot no Telegram, no celular da equipe de plantão, sem tela própria.
 
-Três decisões de desenho merecem registro porque estão ligadas diretamente ao
-processo. A primeira é validar a entrada antes de chamar a IA, para que
-mensagens vazias ou curtas demais não consumam cota de modelo nem gerem custo.
-A segunda é exigir saída estruturada do agente, em JSON validado por schema,
-para que o restante do fluxo possa tomar decisões automáticas, como exigir
-aprovação humana. A terceira é separar recomendação de execução: a IA
-recomenda e a pessoa decide, o que limita o impacto de uma recomendação
-incorreta.
+Três decisões de desenho: validar a entrada antes da IA (mensagem vazia ou
+curta não consome cota); exigir saída estruturada em JSON validado por schema
+(o fluxo decide a partir dela, como pedir aprovação); e separar recomendação
+de execução, a IA recomenda e a pessoa decide.
 
 ### 2.2 Fluxo de ponta a ponta
 
@@ -162,10 +138,9 @@ O percurso completo de dados segue a sequência abaixo:
 
 ### 3.1 RAG, embeddings e base vetorial
 
-Um modelo de linguagem, sozinho, responde a partir do que aprendeu no
-treinamento. Ele não conhece os runbooks da empresa, não sabe que o fluxo de
-boletos já falhou três vezes no mês passado e pode produzir uma recomendação
-plausível, porém inventada. O RAG resolve isso em duas fases.
+Um modelo de linguagem, sozinho, não conhece os runbooks da empresa nem sabe
+que o fluxo de boletos já falhou antes, e pode recomendar algo plausível,
+porém inventado. O RAG resolve isso em duas fases.
 
 Na **indexação**, cada documento da base de conhecimento é dividido em trechos
 (chunks) e cada trecho é convertido em um embedding, um vetor numérico que
@@ -192,28 +167,22 @@ caracteres com sobreposição, gera os embeddings, grava os vetores com
 metadados, como fonte, categoria, serviço e data de ingestão, e pode ser
 executado novamente sem duplicar a base.
 
-O provedor de IA escolhido é o Google Gemini, com o modelo
-`gemini-2.5-flash` atuando como modelo de linguagem do agente e o
-`text-embedding-004` gerando os embeddings. Um detalhe de coerência que o
-projeto deixa explícito: a dimensão da coluna vetorial precisa acompanhar o
-modelo de embeddings. São 768 dimensões para o `text-embedding-004`, e por
-isso o schema padrão do projeto, `supabase/schema-gemini-768.sql`, usa
-`vector(768)`. A ingestão roda com `EMBEDDING_PROVIDER=gemini` e a chave da
-API do Gemini, criada no Google AI Studio, que tem cotas próprias e é
-separada da assinatura Google AI Pro do aplicativo. Como alternativa apenas
-citada, a OpenAI geraria vetores de 1536 dimensões e exigiria o schema
-alternativo e reindexação completa, porque vetores de modelos diferentes não
-são comparáveis. Ingestão e busca precisam usar o mesmo modelo e a mesma
-dimensão.
+O provedor é o Google Gemini: `gemini-2.5-flash` no agente e
+`text-embedding-004` nos embeddings. A dimensão da coluna vetorial acompanha
+o modelo: 768 dimensões, por isso o schema padrão
+(`supabase/schema-gemini-768.sql`) usa `vector(768)` e a ingestão roda com
+`EMBEDDING_PROVIDER=gemini`. A chave é da API do Gemini (Google AI Studio),
+separada da assinatura Google AI Pro do aplicativo. Ingestão e busca precisam
+do mesmo modelo e da mesma dimensão, pois vetores de modelos diferentes não
+são comparáveis; trocar de provedor, como para a OpenAI (1536 dimensões),
+exige schema novo e reindexação completa.
 
 ### 3.2 MCP (Model Context Protocol)
 
-Se o RAG dá ao agente conhecimento, o MCP dá a ele capacidade de consultar
-sistemas. O Model Context Protocol é um padrão aberto que define como um
-modelo de IA descobre e chama ferramentas oferecidas por um servidor. O
-servidor anuncia suas ferramentas, com nome, descrição e parâmetros, e o
-cliente, aqui o nó MCP Client Tool do n8n, as disponibiliza ao agente durante
-a conversa.
+Se o RAG dá conhecimento ao agente, o MCP dá a ele como consultar sistemas.
+É um padrão aberto: o servidor anuncia suas ferramentas (nome, descrição,
+parâmetros) e o cliente, aqui o nó MCP Client Tool do n8n, as disponibiliza
+ao agente.
 
 Na arquitetura construída, o servidor MCP de monitoramento incluído no
 repositório, em Node.js com o SDK oficial do protocolo e transporte Streamable
@@ -221,18 +190,14 @@ HTTP, expõe três ferramentas somente leitura: `consultar_status_servico`,
 `listar_execucoes_recentes` e `verificar_saude_integracao`. O agente pode, por
 exemplo, confirmar se o serviço de boletos está realmente degradado antes de
 recomendar um reinício, em vez de confiar apenas no relato. No protótipo,
-essas ferramentas retornam dados de demonstração, identificados como tal em
-cada resposta. Em produção, as mesmas ferramentas chamariam as APIs reais de
-status e logs, sem mudar o workflow. Esse é exatamente o desacoplamento que o
-protocolo promete.
+essas ferramentas retornam dados de demonstração, identificados em cada
+resposta; em produção chamariam as APIs reais de status e logs, sem mudar o
+workflow.
 
-A vantagem do protocolo é o desacoplamento. Trocar ou adicionar ferramentas
-não exige redesenhar o workflow, basta o servidor anunciar novas capacidades.
-É o mesmo raciocínio de uma API, mas pensado para consumo por modelos de
-linguagem, com descrição semântica das ferramentas. Ferramentas que alteram
-sistemas não são expostas ao modelo. Ele consulta e recomenda, e a execução
-depende da validação humana. O controle continua do lado do fluxo: o agente
-somente enxerga as ferramentas que o nó MCP foi configurado para incluir.
+Essa é a vantagem do protocolo, o desacoplamento: trocar ou adicionar
+ferramentas não exige redesenhar o fluxo. Ferramentas que alteram sistemas
+não são expostas ao modelo, e o agente só enxerga as que o nó MCP foi
+configurado para incluir.
 
 ## 4. USO DA INTELIGÊNCIA ARTIFICIAL
 
@@ -256,46 +221,34 @@ A IA atua em quatro atividades bem delimitadas:
    insuficiente disparam o caminho conservador, que é pedir mais informações
    ou escalar para um especialista, em vez de responder com falsa segurança.
 
-Duas escolhas de desenho merecem destaque. A primeira é a saída estruturada.
-Em vez de texto livre, o agente responde em JSON validado por um parser. Isso
-transforma a IA de caixa de texto em componente de sistema, cujas decisões
-podem ser auditadas e usadas por regras do fluxo. A segunda é o prompt de
-sistema como contrato. Ele define papel, limites, como não inventar, citar
-fontes e não prometer execução, e o formato da resposta. Boa parte da
-confiabilidade do sistema nasce desse contrato, e não do tamanho do modelo.
-Esse cuidado com alucinação factual também foi aplicado pelo autor no
-trabalho anterior, no qual o prompt precisou ser reforçado depois que o modelo
-inventou um horário de funcionamento. A lição foi incorporada aqui desde o
-desenho: o agente somente recomenda com base no que foi recuperado das fontes.
+Duas escolhas merecem destaque. A saída estruturada: em vez de texto livre,
+JSON validado por parser, que o fluxo pode auditar e usar em regras. E o
+prompt de sistema como contrato: papel, limites, não inventar, citar fontes,
+não prometer execução. No trabalho anterior, o modelo inventou um horário de
+funcionamento e o prompt precisou ser reforçado; aqui, o agente só recomenda
+com base no que foi recuperado.
 
 ## 5. CONFIABILIDADE E SEGURANÇA
 
-Um sistema que apoia decisões operacionais precisa ser confiável justamente
-nos momentos em que tudo está falhando. Os principais cuidados adotados foram
-os seguintes:
+Os cuidados adotados:
 
 1. **Informação insuficiente.** Quando a busca vetorial não encontra contexto
    relevante, ou quando a confiança do agente é baixa, o fluxo não força uma
    resposta. Ele informa a limitação, pede mais detalhes a quem relatou e
    registra o caso como sem contexto suficiente. Esse registro, aliás, vira
    insumo para melhorar a base de conhecimento.
-2. **Tratamento de erros.** Chamadas a APIs externas, como Telegram, modelo
-   de IA, Supabase e servidor MCP, podem falhar por rede, limite de uso ou
-   indisponibilidade. Os nós críticos usam saída de erro dedicada, com
-   registro da falha e mensagem honesta ao usuário. Depois da importação do
-   workflow, devem ser conferidas as novas tentativas (retry) nos nós que
-   chamam serviços externos, principalmente modelo de linguagem, embeddings,
-   Supabase e Telegram, configurando retry com intervalo onde a versão do n8n
-   permitir. Um workflow separado com Error Trigger captura o que escapar e
-   alerta o responsável, evitando falhas silenciosas, que são o pior tipo de
-   falha em monitoramento.
+2. **Tratamento de erros.** Chamadas externas (Telegram, modelo, Supabase,
+   MCP) podem falhar por rede, limite de uso ou indisponibilidade. Os nós
+   críticos têm saída de erro dedicada, com registro e mensagem ao usuário.
+   Depois da importação, confira o retry nesses nós e configure retry com
+   intervalo onde a versão permitir. Um workflow com Error Trigger captura o
+   que escapar e alerta o responsável, sem falha silenciosa.
 3. **Supervisão humana.** A automação recomenda e quem decide é a pessoa.
    Ações relevantes e incidentes de severidade alta ou crítica pausam o fluxo
    até um aprovador responder no Telegram, com tempo limite de espera de
    4 horas. Rejeição e expiração são desfechos distintos e registrados como
-   tal. Nos dois casos nada é executado e o caso é escalado, mas somente a
-   rejeição é uma decisão humana. Isso limita o estrago de uma recomendação
-   errada e mantém a responsabilidade onde ela deve estar.
+   tal. Nos dois casos nada é executado e o caso é escalado, mas só a
+   rejeição é decisão humana.
 4. **Proteção de credenciais.** Tokens do Telegram e chaves do modelo de IA e
    do Supabase ficam nas credenciais do n8n, nunca escritos nos nós nem no
    repositório. O workflow exportado não contém segredos, e o `.gitignore`
@@ -334,24 +287,18 @@ os seguintes:
 | Percentual de casos sem contexto suficiente | Cobertura da base de conhecimento |
 | Confiança média das respostas | Qualidade percebida das classificações |
 
-Inclusive as tentativas que não viram caso, como mensagem curta demais e
-aprovação que expira, são registradas, porque também são sinal de
-funcionamento do sistema. Sem esses números, afirmar que o sistema funciona é
-somente uma impressão. Com eles, é possível saber onde ele falha e se está
-melhorando.
+Mensagem inválida e aprovação expirada também são registradas. Sem esses
+números, dizer que o sistema funciona é impressão; com eles, dá para saber
+onde ele falha.
 
-Em transparência arquitetural, registram-se os limites da versão atual. A
-execução da ação aprovada é simulada em um nó Code. A base de conhecimento e
-os dados das ferramentas MCP são de demonstração. A aprovação por link do
-Wait não autentica o aprovador, o que é aceitável no protótipo e insuficiente
-para produção. Os parâmetros de alguns nós variam entre versões do n8n e
-precisam ser conferidos na importação.
+Limites da versão atual: a ação aprovada é simulada em um nó Code, a base e
+os dados do MCP são de demonstração, a aprovação por link do Wait não
+autentica o aprovador (aceitável no protótipo, insuficiente em produção) e
+parâmetros de alguns nós variam entre versões do n8n.
 
 ## 6. PLANOS FUTUROS E REFLEXÃO FINAL
 
-O protótipo demonstra o ciclo completo, com entrada, contexto, classificação,
-recomendação, validação e registro, usando dados de demonstração. Levado a um
-ambiente real, ele evoluiria nas seguintes frentes:
+Em um ambiente real, o sistema evoluiria nestas frentes:
 
 1. **Base de conhecimento real e ingestão contínua.** Os runbooks fictícios
    dariam lugar à documentação real da equipe. Novos incidentes resolvidos
@@ -380,9 +327,6 @@ ambiente real, ele evoluiria nas seguintes frentes:
 
 ## 7. LINKS E ENTREGÁVEIS
 
-Abaixo encontram-se reunidos os endereços e artefatos produzidos para
-validação, teste e avaliação completa do projeto:
-
 - **Repositório do projeto (GitHub):**
   https://github.com/aysllanlima/observabilidade-inteligente
 - **Vídeo pitch demonstrativo:** [preencher com o link do vídeo, público ou
@@ -399,19 +343,12 @@ validação, teste e avaliação completa do projeto:
 
 ## 8. CONCLUSÃO
 
-A construção do Observabilidade Inteligente demonstrou como a orquestração
-visual no n8n, aliada a RAG, MCP e agentes de IA, pode transformar dados
-dispersos em inteligência operacional. A integração coordenada entre bot no
-Telegram, base vetorial no Supabase, servidor MCP somente leitura e validação
-humana evidenciou que o valor da solução não está apenas em conectar
-ferramentas, mas nas decisões de desenho aplicadas à qualidade dos dados, à
-confiabilidade e ao controle humano: validar antes de gastar chamada de IA,
-forçar saída estruturada, fundamentar a recomendação nas fontes recuperadas,
-declarar contexto insuficiente em vez de inventar, registrar cada execução e
-medir o próprio funcionamento por indicadores. Permanecem como oportunidades
-de evolução a base de conhecimento real com ingestão contínua, a execução real
-das ações aprovadas, a autenticação do aprovador e o painel de indicadores,
-ampliando a confiabilidade da solução em cenários de maior volume operacional.
+O valor da solução não está em conectar ferramentas, e sim nas decisões de
+desenho: validar antes de gastar chamada de IA, forçar saída estruturada,
+fundamentar a recomendação nas fontes, declarar contexto insuficiente em vez
+de inventar, registrar cada execução e medir o funcionamento por indicadores.
+Ficam como evolução a base real com ingestão contínua, a execução real das
+ações aprovadas, a autenticação do aprovador e o painel de indicadores.
 
 A conclusão do trabalho é que observabilidade, em aplicações low-code, não é
 somente coletar métricas. É transformar dados dispersos em decisão apoiada. O

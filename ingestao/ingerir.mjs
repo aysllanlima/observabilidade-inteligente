@@ -1,25 +1,6 @@
 #!/usr/bin/env node
-// Ingestão da base de conhecimento (RAG): lê conhecimento/*.md, divide em
-// chunks, gera embeddings e grava em public.documents (Supabase/pgvector).
-//
-// Uso:
-//   node ingestao/ingerir.mjs --dry-run        # só mostra os chunks (sem rede)
-//   EMBEDDING_PROVIDER=gemini GEMINI_API_KEY=... SUPABASE_URL=... \
-//     SUPABASE_SERVICE_ROLE_KEY=... node ingestao/ingerir.mjs
-//
-// Provedor de embeddings (EMBEDDING_PROVIDER):
-//   gemini (padrão, escolhido): text-embedding-004, 768 dimensões, exige
-//                    vector(768) no schema padrão
-//                    supabase/schema-gemini-768.sql e o nó Embeddings Google
-//                    Gemini no workflow, na MESMA dimensão. A chave é a da
-//                    API do Gemini, do Google AI Studio.
-//   openai (alternativa): text-embedding-3-small, 1536 dimensões, exige
-//                    vector(1536) no schema alternativo supabase/schema.sql.
-// Trocar de provedor sem ajustar a dimensão quebra a inserção/busca.
-//
-// Idempotência: antes de inserir, apaga os documentos cuja metadata.fonte
-// pertence a esta pasta, para rodar de novo sem duplicar.
-// Segredos só por variáveis de ambiente, nunca neste arquivo ou repositório.
+// Indexa conhecimento/*.md no Supabase (pgvector). --dry-run só lista os chunks.
+// EMBEDDING_PROVIDER: gemini (768) ou openai (1536); o schema tem que bater.
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +24,7 @@ const CATEGORIAS = {
   'historico-incidentes.md': ['historico', 'incidentes anteriores'],
 };
 
-// Chunking simples por parágrafos/seções, ~800 caracteres com overlap de 100.
+// chunks de ~800 caracteres, overlap de 100
 export function dividirEmChunks(texto, tamanho = 800, overlap = 100) {
   const limpo = texto.replace(/\r\n/g, '\n').trim();
   if (limpo.length <= tamanho) return [limpo];
@@ -137,7 +118,7 @@ async function main() {
     process.exit(1);
   }
 
-  // Remove a ingestão anterior desta pasta (idempotência).
+  // apaga a ingestão anterior pra não duplicar
   const fontes = [...new Set(docs.map((d) => d.metadata.fonte))];
   for (const fonte of fontes) {
     await supabase(`documents?metadata->>fonte=eq.${encodeURIComponent(fonte)}`, { method: 'DELETE' });

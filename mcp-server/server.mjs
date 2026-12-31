@@ -1,20 +1,12 @@
-// Servidor MCP de monitoramento — Observabilidade Inteligente
-// Transporte: Streamable HTTP (stateless) em POST /mcp, o mesmo que o nó
-// "MCP Client Tool" do n8n consome (serverTransport = httpStreamable).
-//
-// Ferramentas SOMENTE LEITURA sobre dados de DEMONSTRAÇÃO (fictícios, alinhados
-// aos runbooks de ../conhecimento/). Em produção, troque as funções de dados
-// por chamadas às APIs reais de status/logs, mantendo os mesmos nomes/schemas.
-//
-// Segurança: se MCP_AUTH_TOKEN estiver definido no ambiente, exige
-// "Authorization: Bearer <token>" (configure Bearer Auth no nó do n8n).
-// Sem token, rode apenas em rede local/confiável.
+// Servidor MCP de monitoramento (somente leitura, dados de demonstração).
+// POST /mcp (Streamable HTTP). Com MCP_AUTH_TOKEN, exige Bearer.
+// Uso: npm install && npm start
 import express from 'express';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 
-// ---- Dados de demonstração (substituir por APIs reais em produção) ----
+// dados fictícios; em produção, trocar por APIs reais
 const SERVICOS = {
   'emissao-boletos': { nome: 'Emissão de boletos', status: 'degradado', detalhe: 'Provedor de pagamentos com instabilidade desde as 09:00 (demonstração).', fila_represada: 42 },
   'integracao-crm': { nome: 'Integração com CRM', status: 'operacional', detalhe: 'Última sincronização concluída sem erros (demonstração).', fila_represada: 0 },
@@ -104,7 +96,7 @@ app.post('/mcp', async (req, res) => {
     return res.status(401).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Não autorizado' }, id: null });
   }
   try {
-    // Stateless: servidor e transporte novos por requisição (padrão do SDK).
+    // stateless: servidor novo por requisição
     const server = criarServidor();
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
@@ -124,5 +116,5 @@ app.post('/mcp', async (req, res) => {
 const porta = Number(process.env.PORT || 3333);
 app.listen(porta, () => {
   console.log(`Servidor MCP de monitoramento em http://localhost:${porta}/mcp (health: /health)`);
-  console.log(process.env.MCP_AUTH_TOKEN ? 'Autenticação Bearer ATIVA.' : 'Sem autenticação — use apenas em rede local/confiável.');
+  console.log(process.env.MCP_AUTH_TOKEN ? 'Autenticação Bearer ATIVA.' : 'Sem autenticação, use apenas em rede local/confiável.');
 });

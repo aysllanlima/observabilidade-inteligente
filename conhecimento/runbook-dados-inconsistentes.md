@@ -1,4 +1,4 @@
-# Runbook — Dados inconsistentes entre sistemas (demonstração)
+# Runbook - Dados inconsistentes entre sistemas (demonstração)
 
 Serviço: pedidos e estoque. Categoria: dados_inconsistentes.
 

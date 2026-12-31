@@ -25,7 +25,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Valida e normaliza a mensagem recebida do Telegram.\nconst msg = $input.first().json.message ?? $input.first().json;\nconst texto = (msg.text ?? '').trim().replace(/\\s+/g, ' ');\nconst chatId = msg.chat?.id;\nconst valido = texto.length >= 15;\nreturn [{ json: {\n  chat_id: chatId,\n  texto,\n  valido,\n  motivo_invalido: valido ? null : 'Descrição muito curta. Descreva o sintoma, o serviço afetado e desde quando.',\n  inicio_ms: Date.now(),\n  recebido_em: new Date().toISOString(),\n}}];"
+        "jsCode": "const msg = $input.first().json.message ?? $input.first().json;\nconst texto = (msg.text ?? '').trim().replace(/\\s+/g, ' ');\nconst chatId = msg.chat?.id;\nconst valido = texto.length >= 15;\nreturn [{ json: {\n  chat_id: chatId,\n  texto,\n  valido,\n  motivo_invalido: valido ? null : 'Descrição muito curta. Descreva o sintoma, o serviço afetado e desde quando.',\n  inicio_ms: Date.now(),\n  recebido_em: new Date().toISOString(),\n}}];"
       },
       "id": "a2",
       "name": "Validar e normalizar",
@@ -211,7 +211,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Interpreta a saída estruturada do agente e decide o caminho do fluxo.\nconst entrada = $('Validar e normalizar').first().json;\nconst saida = $input.first().json.output ?? $input.first().json;\nconst severidadeAlta = ['alta', 'critica'].includes(saida.severidade);\nconst precisaAprovacao = Boolean(saida.acao_relevante) || severidadeAlta;\nreturn [{ json: {\n  ...entrada,\n  ...saida,\n  precisa_aprovacao: precisaAprovacao,\n  duracao_ms: Date.now() - entrada.inicio_ms,\n}}];"
+        "jsCode": "const entrada = $('Validar e normalizar').first().json;\nconst saida = $input.first().json.output ?? $input.first().json;\nconst severidadeAlta = ['alta', 'critica'].includes(saida.severidade);\nconst precisaAprovacao = Boolean(saida.acao_relevante) || severidadeAlta;\nreturn [{ json: {\n  ...entrada,\n  ...saida,\n  precisa_aprovacao: precisaAprovacao,\n  duracao_ms: Date.now() - entrada.inicio_ms,\n}}];"
       },
       "id": "a11",
       "name": "Interpretar classificação",
@@ -369,7 +369,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// SIMULAÇÃO da ação aprovada.\n// Em produção, substitua este nó pela chamada real (HTTP Request à API interna,\n// reinício de serviço etc.). Nenhuma ação externa é executada neste protótipo.\nconst caso = $input.first().json;\nreturn [{ json: { ...caso, acao_executada: true,\n  detalhe_acao: `Ação registrada (simulação): ${caso.acao_recomendada}` } }];"
+        "jsCode": "// simulação: em produção, trocar pela chamada real\nconst caso = $input.first().json;\nreturn [{ json: { ...caso, acao_executada: true,\n  detalhe_acao: `Ação registrada (simulação): ${caso.acao_recomendada}` } }];"
       },
       "id": "a17",
       "name": "Executar ação aprovada (simulação)",
@@ -382,7 +382,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Monta a resposta ao usuário e o registro de indicadores da execução.\nconst c = $input.first().json;\nconst linhas = [\n  `🧭 Incidente classificado: ${c.categoria} (severidade ${c.severidade})`,\n  `Resumo: ${c.resumo}`,\n  c.evidencias?.length ? `Contexto recuperado:\\n- ${c.evidencias.join('\\n- ')}` : 'Contexto recuperado: nenhum documento relevante encontrado.',\n  `Ação recomendada: ${c.acao_recomendada}`,\n];\nif (c.precisa_aprovacao) linhas.push(c.desfecho === 'aprovacao_expirada' ? '⏳ A validação humana expirou sem decisão. Nenhuma ação foi executada; caso escalado para análise manual.' : (c.aprovado ? '✅ Ação aprovada por validação humana e registrada.' : '🛑 Ação NÃO aprovada na validação humana. Caso escalado para análise manual.'));\nif (!c.contexto_suficiente) linhas.push('⚠️ Contexto insuficiente na base de conhecimento. Recomendo coletar mais detalhes ou escalar para um especialista.');\nreturn [{ json: {\n  chat_id: c.chat_id,\n  resposta: linhas.join('\\n\\n'),\n  registro: {\n    recebido_em: c.recebido_em,\n    categoria: c.categoria, severidade: c.severidade,\n    confianca: c.confianca, contexto_suficiente: c.contexto_suficiente,\n    precisou_aprovacao: Boolean(c.precisa_aprovacao),\n    aprovado: c.aprovado ?? null,\n    desfecho: c.desfecho ?? 'informativo',\n    duracao_ms: Date.now() - c.inicio_ms,\n    sucesso: true, erro: null, etapa: 'concluido',\n  },\n}}];"
+        "jsCode": "const c = $input.first().json;\nconst linhas = [\n  `🧭 Incidente classificado: ${c.categoria} (severidade ${c.severidade})`,\n  `Resumo: ${c.resumo}`,\n  c.evidencias?.length ? `Contexto recuperado:\\n- ${c.evidencias.join('\\n- ')}` : 'Contexto recuperado: nenhum documento relevante encontrado.',\n  `Ação recomendada: ${c.acao_recomendada}`,\n];\nif (c.precisa_aprovacao) linhas.push(c.desfecho === 'aprovacao_expirada' ? '⏳ A validação humana expirou sem decisão. Nenhuma ação foi executada; caso escalado para análise manual.' : (c.aprovado ? '✅ Ação aprovada por validação humana e registrada.' : '🛑 Ação NÃO aprovada na validação humana. Caso escalado para análise manual.'));\nif (!c.contexto_suficiente) linhas.push('⚠️ Contexto insuficiente na base de conhecimento. Recomendo coletar mais detalhes ou escalar para um especialista.');\nreturn [{ json: {\n  chat_id: c.chat_id,\n  resposta: linhas.join('\\n\\n'),\n  registro: {\n    recebido_em: c.recebido_em,\n    categoria: c.categoria, severidade: c.severidade,\n    confianca: c.confianca, contexto_suficiente: c.contexto_suficiente,\n    precisou_aprovacao: Boolean(c.precisa_aprovacao),\n    aprovado: c.aprovado ?? null,\n    desfecho: c.desfecho ?? 'informativo',\n    duracao_ms: Date.now() - c.inicio_ms,\n    sucesso: true, erro: null, etapa: 'concluido',\n  },\n}}];"
       },
       "id": "a18",
       "name": "Montar resposta e registro",
@@ -489,7 +489,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Formata o erro capturado para registro e aviso, sem derrubar o atendimento.\nconst entrada = $('Validar e normalizar').first().json;\nconst erro = $input.first().json.error?.message ?? 'Erro inesperado no processamento.';\nreturn [{ json: {\n  chat_id: entrada.chat_id,\n  resposta: '⚠️ Não consegui concluir a análise agora. O erro foi registrado e o responsável foi avisado. Tente novamente em alguns minutos.',\n  registro: {\n    recebido_em: entrada.recebido_em, categoria: null, severidade: null,\n    confianca: null, contexto_suficiente: null, precisou_aprovacao: false,\n    aprovado: null, desfecho: 'erro', duracao_ms: Date.now() - entrada.inicio_ms,\n    sucesso: false, erro: String(erro).slice(0, 500), etapa: 'agente_ia',\n  },\n}}];"
+        "jsCode": "const entrada = $('Validar e normalizar').first().json;\nconst erro = $input.first().json.error?.message ?? 'Erro inesperado no processamento.';\nreturn [{ json: {\n  chat_id: entrada.chat_id,\n  resposta: '⚠️ Não consegui concluir a análise agora. O erro foi registrado e o responsável foi avisado. Tente novamente em alguns minutos.',\n  registro: {\n    recebido_em: entrada.recebido_em, categoria: null, severidade: null,\n    confianca: null, contexto_suficiente: null, precisou_aprovacao: false,\n    aprovado: null, desfecho: 'erro', duracao_ms: Date.now() - entrada.inicio_ms,\n    sucesso: false, erro: String(erro).slice(0, 500), etapa: 'agente_ia',\n  },\n}}];"
       },
       "id": "a21",
       "name": "Tratar erro",
@@ -502,7 +502,7 @@
     },
     {
       "parameters": {
-        "content": "## Observabilidade Inteligente\n1. Recrie e selecione as credenciais: Telegram, Google Gemini e Supabase. Nenhuma vem no arquivo. O provedor escolhido é o Gemini: confira o modelo gemini-2.5-flash no nó Modelo de linguagem, o text-embedding-004 no nó Embeddings e a credencial Google Gemini nos dois nós.\n2. Troque CONFIGURAR_CHAT_ID_DO_APROVADOR. MCP: suba mcp-server/ (npm install && npm start) e confira a URL. O padrão é http://host.docker.internal:3333/mcp (n8n em Docker, servidor no host). Se o n8n rodar fora do Docker, use http://localhost:3333/mcp.\n3. Confira na importação: parâmetros MCP Client Tool, Supabase Vector Store e Wait (método GET) na sua versão do n8n.\n4. Rode supabase/schema-gemini-768.sql, que é o schema padrão com vector(768), e indexe conhecimento/ com EMBEDDING_PROVIDER=gemini e GEMINI_API_KEY usando ingestao/ingerir.mjs, antes do primeiro teste.\n5. Ative o workflow de erros e selecione-o em Settings, na opção Error Workflow.",
+        "content": "## Antes de ativar\nSelecionar as credenciais (Telegram, Gemini, Supabase), trocar CONFIGURAR_CHAT_ID_DO_APROVADOR e conferir a URL do MCP.\nRodar supabase/schema-gemini-768.sql e indexar com ingestao/ingerir.mjs.\nAtivar o workflow de erros e apontar ele em Settings > Error Workflow.",
         "height": 260,
         "width": 520
       },
@@ -517,7 +517,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// A saída do nó Telegram substitui o item; o registro vem do nó que montou a resposta.\n// Ramos possíveis: Montar resposta e registro | Tratar erro | mensagem inválida (Validar).\nfunction tentar(nome){ try { return $(nome).first().json; } catch(e){ return null; } }\nconst montado = tentar('Montar resposta e registro');\nconst erro = tentar('Tratar erro');\nif (montado?.registro) return [{ json: montado.registro }];\nif (erro?.registro) return [{ json: erro.registro }];\nconst entrada = $('Validar e normalizar').first().json;\nreturn [{ json: {\n  recebido_em: entrada.recebido_em, categoria: null, severidade: null,\n  confianca: null, contexto_suficiente: null, precisou_aprovacao: false,\n  aprovado: null, desfecho: 'mensagem_invalida',\n  duracao_ms: Date.now() - entrada.inicio_ms, sucesso: true, erro: null, etapa: 'validacao',\n}}];"
+        "jsCode": "// A saída do nó Telegram substitui o item; o registro vem do nó que montou a resposta.\nfunction tentar(nome){ try { return $(nome).first().json; } catch(e){ return null; } }\nconst montado = tentar('Montar resposta e registro');\nconst erro = tentar('Tratar erro');\nif (montado?.registro) return [{ json: montado.registro }];\nif (erro?.registro) return [{ json: erro.registro }];\nconst entrada = $('Validar e normalizar').first().json;\nreturn [{ json: {\n  recebido_em: entrada.recebido_em, categoria: null, severidade: null,\n  confianca: null, contexto_suficiente: null, precisou_aprovacao: false,\n  aprovado: null, desfecho: 'mensagem_invalida',\n  duracao_ms: Date.now() - entrada.inicio_ms, sucesso: true, erro: null, etapa: 'validacao',\n}}];"
       },
       "id": "66697987-bb35-42f6-9a82-db1b2cc61172",
       "name": "Recuperar registro",

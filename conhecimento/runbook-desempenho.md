@@ -1,4 +1,4 @@
-# Runbook — Lentidão em automações (demonstração)
+# Runbook - Lentidão em automações (demonstração)
 
 Serviço: fluxos agendados em geral. Categoria: desempenho.
 

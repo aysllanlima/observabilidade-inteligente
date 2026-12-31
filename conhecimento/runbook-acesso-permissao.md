@@ -1,4 +1,4 @@
-# Runbook — Acesso e permissões (demonstração)
+# Runbook - Acesso e permissões (demonstração)
 
 Serviço: contas e acessos internos. Categoria: acesso_e_permissao.
 
@@ -18,5 +18,5 @@ integração falha após troca de senha de uma conta de serviço.
    uma execução manual controlada.
 
 ## Ação relevante (exige validação humana)
-Conceder acesso administrativo ou liberar usuário externo — sempre com aprovação
+Conceder acesso administrativo ou liberar usuário externo, sempre com aprovação
 de um responsável, nunca só pela recomendação automática.
