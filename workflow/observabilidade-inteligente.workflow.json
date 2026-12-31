@@ -135,9 +135,12 @@
         "toolName": "buscar_base_conhecimento",
         "toolDescription": "Busca runbooks e incidentes anteriores semanticamente semelhantes à descrição do problema. Use antes de concluir.",
         "tableName": "documents",
-        "options": {}
+        "options": {
+          "queryName": "match_documents",
+          "topK": 4
+        }
       },
-      "id": "CONFIGURAR_CHAT_ID_DO_APROVADOR-bec7-4c5d-9b8f-28f4a55be8f5",
+      "id": "168b36d8-d80d-4865-ae78-d9804c0b1af4",
       "name": "Busca na base de conhecimento (RAG)",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
       "typeVersion": 1.1,
@@ -264,7 +267,12 @@
       "parameters": {
         "resume": "webhook",
         "options": {
-          "ignoreBots": true
+          "ignoreBots": true,
+          "limitWaitTime": true,
+          "limitType": "afterTimeInterval",
+          "resumeAmount": 4,
+          "resumeUnit": "hours",
+          "httpMethod": "GET"
         }
       },
       "id": "01ff4445-0153-42d0-ac9a-8b207e3ef5fa",
@@ -737,7 +745,6 @@
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
-    "errorWorkflow": "I8L4eUidho0EiREa",
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },

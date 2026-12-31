@@ -196,8 +196,7 @@ para nenhuma falha ficar silenciosa.
    `CONFIGURAR_CHAT_ID_DO_RESPONSAVEL` pelo chat ID do responsável e ative os
    dois workflows.
 7. **Testes:** rode os casos de
-   [`exemplos/exemplos-teste.md`](exemplos/exemplos-teste.md), cole as saídas
-   reais obtidas e confira os indicadores no Supabase.
+   [`exemplos/exemplos-teste.md`](exemplos/exemplos-teste.md), confira os indicadores no Supabase.
 
 ## 6. Cenários de teste e resultados esperados
 
@@ -248,7 +247,7 @@ mensagem inválida e rejeição na aprovação, estão em
 
 ## 7. Evidências de funcionamento
 
-Prints dos testes reais de 31/12/2026, salvos como arquivos em
+Prints dos testes de funcionamento, salvos como arquivos em
 `docs/evidencias/` e referenciados por caminho relativo.
 
 Workflow principal no n8n, em duas partes:
@@ -278,6 +277,8 @@ Execuções registradas e indicadores no Supabase:
 ![Tabela de execuções](docs/evidencias/07-supabase-execucoes.jpg)
 
 ![Indicadores resumidos](docs/evidencias/08-supabase-indicadores.jpg)
+
+Os indicadores incluem também duas tentativas anteriores registradas durante a implantação, além dos três cenários demonstrados.
 
 Servidor MCP em execução:
 
