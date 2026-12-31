@@ -3,26 +3,26 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "e1",
+      "id": "d3648fcc-88e3-434d-94e5-05aec7ff7879",
       "name": "Error Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
         0,
-        300
+        0
       ]
     },
     {
       "parameters": {
         "jsCode": "const e = $input.first().json;\nreturn [{ json: { texto: `🚨 Falha no Observabilidade Inteligente\\nWorkflow: ${e.workflow?.name ?? '?'}\\nNó: ${e.execution?.lastNodeExecuted ?? '?'}\\nErro: ${String(e.execution?.error?.message ?? 'desconhecido').slice(0,400)}` } }];"
       },
-      "id": "e2",
+      "id": "dccb2e42-0021-4425-bd36-cb6c5af0259c",
       "name": "Formatar alerta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         240,
-        300
+        0
       ]
     },
     {
@@ -31,20 +31,14 @@
         "text": "={{ $json.texto }}",
         "additionalFields": {}
       },
-      "id": "e3",
+      "id": "cb903e71-2a19-4ac2-87f5-253e59c60f8e",
       "name": "Alertar responsável",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
         480,
-        300
-      ],
-      "credentials": {
-        "telegramApi": {
-          "id": "CONFIGURAR",
-          "name": "Telegram Bot (configurar)"
-        }
-      }
+        0
+      ]
     }
   ],
   "connections": {
@@ -71,8 +65,11 @@
       ]
     }
   },
+  "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
-  "pinData": {}
+  "nodeGroups": [],
+  "tags": []
 }
