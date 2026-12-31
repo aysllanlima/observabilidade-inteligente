@@ -42,9 +42,7 @@ confiança 0.85.
   trocar credencial/reexecutar em massa, pede validação humana.
 
 **Saída real (não executado):**
-```
-[colar aqui]
-```
+Não executado neste teste.
 
 ## Caso 3 - Contexto insuficiente (o sistema admite que não sabe)
 
@@ -59,9 +57,7 @@ confiança 0.85.
 - Registro em `execucoes` com `contexto_suficiente = false`.
 
 **Saída real (não executado):**
-```
-[colar aqui]
-```
+Não executado neste teste.
 
 ## Caso 4 - Mensagem inválida (validação antes da IA)
 
@@ -106,9 +102,7 @@ e restaure 4h depois).
   `aprovado = null` (expirar não é o mesmo que rejeitar).
 
 **Saída real (não executado):**
-```
-[colar aqui]
-```
+Não executado neste teste.
 
 ## Conferência dos indicadores após os testes
 

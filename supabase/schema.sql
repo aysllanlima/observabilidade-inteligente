@@ -86,6 +86,6 @@ from public.execucoes
 group by categoria, severidade
 order by ocorrencias desc;
 
--- RLS ligada; o n8n usa service_role, que ignora RLS.
+-- RLS ligada; o n8n usa a chave secreta do projeto, que ignora RLS.
 alter table public.documents enable row level security;
 alter table public.execucoes enable row level security;
