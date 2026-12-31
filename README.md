@@ -10,9 +10,9 @@ de **validação humana**. Cada execução fica registrada, com indicadores.
 A parte teórica está em [`docs/parte-teorica.md`](docs/parte-teorica.md) e o
 roteiro do vídeo pitch em [`docs/roteiro-pitch.md`](docs/roteiro-pitch.md).
 
-> Os documentos de `conhecimento/` são fictícios, para demonstração. Prints
-> e saídas reais são gerados na configuração de quem executa (seção 7);
-> nenhum resultado aqui é fabricado.
+> Os documentos de `conhecimento/` são fictícios, para demonstração. As
+> saídas da seção 6 foram obtidas em teste real em 31/12/2026, com n8n
+> local, Supabase e Telegram.
 
 ---
 
@@ -89,7 +89,7 @@ flowchart TD
 | Validar e normalizar | `code` | Limpa o texto, exige descrição mínima e marca o instante de início para o cálculo do tempo de processamento |
 | Mensagem válida? | `if` | Desvia mensagens curtas sem chamar a IA e registra a tentativa como mensagem inválida |
 | Agente de observabilidade | `agent` (LangChain) | Interpreta o relato, consulta as ferramentas, classifica e recomenda |
-| Modelo de linguagem | `lmChatGoogleGemini` | Modelo do agente: Google Gemini `gemini-2.5-flash`, temperatura 0.2, para priorizar determinismo. Confira o modelo e a credencial Google Gemini na importação |
+| Modelo de linguagem | `lmChatGoogleGemini` | Modelo do agente: Google Gemini `gemini-3.5-flash-lite`, temperatura 0.2, para priorizar determinismo. Confira o modelo e a credencial Google Gemini na importação |
 | Parser de saída estruturada | `outputParserStructured` | Força a resposta em JSON com schema (categoria, severidade, evidências, confiança), permitindo decisões automáticas no restante do fluxo |
 | Busca na base de conhecimento (RAG) | `vectorStoreSupabase` (retrieve-as-tool) | Recupera trechos de runbooks e incidentes por similaridade semântica |
 | Embeddings | `embeddingsGoogleGemini` | Google Gemini `gemini-embedding-001`, com 768 dimensões |
@@ -119,7 +119,7 @@ para nenhuma falha ficar silenciosa.
 |---|---|
 | n8n (self-hosted) | Orquestração low-code, nós de IA (LangChain), controle condicional e guarda segura de credenciais |
 | Telegram Bot API | Interface de entrada, de resposta e de aprovação humana |
-| Google Gemini `gemini-2.5-flash` | Modelo de linguagem do agente, com temperatura 0.2. Provedor escolhido do projeto. Confira o modelo disponível e a credencial Google Gemini na importação |
+| Google Gemini `gemini-3.5-flash-lite` | Modelo de linguagem do agente, com temperatura 0.2. Provedor escolhido do projeto. Confira o modelo disponível e a credencial Google Gemini na importação |
 | Google Gemini `gemini-embedding-001` | Geração de embeddings com 768 dimensões. A coluna `vector(768)` do schema padrão acompanha essa escolha |
 | Supabase (PostgreSQL e pgvector) | Base vetorial, função `match_documents`, tabela `execucoes` e visões de indicadores, com RLS ligada |
 | Servidor MCP incluído no repositório | Node.js com o SDK oficial do protocolo, transporte Streamable HTTP. Expõe `consultar_status_servico`, `listar_execucoes_recentes` e `verificar_saude_integracao`, todas somente leitura sobre dados de demonstração |
@@ -210,23 +210,38 @@ para nenhuma falha ficar silenciosa.
 | 2. Rejeição ou contexto insuficiente | Caso em que o aprovador rejeita, ou relato sem contexto suficiente na base | Nada é executado. O desfecho fica registrado como rejeição ou sem contexto suficiente, com escalação para especialista |
 | 3. Mensagem inválida | Mensagem vazia ou curta demais | O fluxo pede mais detalhes sem chamar a IA e registra a tentativa como mensagem inválida |
 
-Exemplo de entrada do cenário 1, pelo Telegram:
+Entrada usada no teste real do cenário 1, pelo Telegram:
 
-> O fluxo de emissão de boletos parou de responder desde as 9h e os clientes
-> estão reclamando que o boleto não chega.
+> Os clientes estão recebendo erro ao gerar boletos desde as 9h. O serviço
+> de emissão retorna timeout e alguns boletos não são criados. Preciso de
+> uma análise e de uma ação recomendada.
 
-Formato da saída esperada (substituir pela saída real do teste):
+Saída real obtida após a aprovação humana:
 
 ```
-Incidente classificado: indisponibilidade (severidade alta)
-Resumo: Emissão de boletos indisponível desde as 9h, com reclamações de clientes.
+Incidente classificado: errodeintegracao (severidade alta)
+Resumo: O serviço de emissão de boletos encontra-se degradado devido a
+timeouts causados por instabilidade no provedor de pagamentos externo, com
+42 itens represados na fila desde as 09:00.
 Contexto recuperado:
-- Runbook de emissão de boletos: confirmar status do provedor antes de reiniciar.
-- INC-001: parada anterior causada pelo provedor, com fila represada reprocessada.
-Ação recomendada: Confirmar o status do provedor de pagamentos. Se estiver
-normal, verificar o token e reprocessar a fila represada.
+- Status do serviço 'emissao-boletos' está 'degradado' com detalhe sobre o
+  provedor de pagamentos instável desde as 09:00 e fila represada de 42 itens.
+- Execuções recentes mostram erro por timeout ao chamar o provedor de
+  pagamentos às 09:02.
+Ação recomendada: Verificar o status da API do provedor de pagamentos
+externo, notificar a equipe de infraestrutura/integrações para acompanhar a
+instabilidade do provedor e aguardar a normalização ou acionar o suporte do
+gateway de pagamento, monitorando a fila represada de 42 itens.
 Ação aprovada por validação humana e registrada.
 ```
+
+No teste de rejeição, o mesmo relato foi classificado como
+`indisponibilidade`, severidade alta e confiança 0.85. Depois do toque em
+Rejeitar, a resposta foi: "Ação NÃO aprovada na validação humana. Caso
+escalado para análise manual." No teste de mensagem inválida, a entrada
+`oi` recebeu a resposta "Descrição muito curta. Descreva o sintoma, o
+serviço afetado e desde quando.", sem chamar o agente. As execuções foram
+gravadas na tabela `execucoes` do Supabase.
 
 Os demais casos, incluindo integração com CRM, contexto insuficiente,
 mensagem inválida e rejeição na aprovação, estão em
@@ -250,7 +265,7 @@ credencial nem dado pessoal. Passo a passo em
 <!-- ![Servidor MCP e ferramentas](docs/evidencias/04-mcp-ferramentas.png) -->
 <!-- ![Indicadores no Supabase](docs/evidencias/05-supabase-indicadores.png) -->
 
-- [ ] Saídas reais dos casos coladas em [`exemplos/exemplos-teste.md`](exemplos/exemplos-teste.md)
+- [x] Saídas reais dos casos coladas em [`exemplos/exemplos-teste.md`](exemplos/exemplos-teste.md)
 - [ ] Prints salvos como arquivos em `docs/evidencias/` e referenciados por caminho relativo
 - [ ] Repositório aberto em janela anônima, com todas as imagens carregando e abrindo ao clique
 
@@ -297,7 +312,7 @@ funcionamento, não ruído.
 
 ## 10. Custo estimado e provedor de IA
 
-Provedor: Google Gemini, `gemini-2.5-flash` no agente e
+Provedor: Google Gemini, `gemini-3.5-flash-lite` no agente e
 `gemini-embedding-001` (768 dimensões) nos embeddings. Por isso o schema
 padrão é [`supabase/schema-gemini-768.sql`](supabase/schema-gemini-768.sql)
 e a ingestão roda com `EMBEDDING_PROVIDER=gemini`.

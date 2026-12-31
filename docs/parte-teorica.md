@@ -167,7 +167,7 @@ caracteres com sobreposição, gera os embeddings, grava os vetores com
 metadados, como fonte, categoria, serviço e data de ingestão, e pode ser
 executado novamente sem duplicar a base.
 
-O provedor é o Google Gemini: `gemini-2.5-flash` no agente e
+O provedor é o Google Gemini: `gemini-3.5-flash-lite` no agente e
 `gemini-embedding-001` nos embeddings. A dimensão da coluna vetorial acompanha
 o modelo: 768 dimensões, por isso o schema padrão
 (`supabase/schema-gemini-768.sql`) usa `vector(768)` e a ingestão roda com
@@ -295,6 +295,21 @@ Limites da versão atual: a ação aprovada é simulada em um nó Code, a base e
 os dados do MCP são de demonstração, a aprovação por link do Wait não
 autentica o aprovador (aceitável no protótipo, insuficiente em produção) e
 parâmetros de alguns nós variam entre versões do n8n.
+
+Na implantação, alguns ajustes foram necessários e ficaram registrados como
+decisões do projeto. O modelo de embeddings inicialmente previsto foi
+descontinuado pelo provedor, então a ingestão passou a usar
+`gemini-embedding-001` com saída de 768 dimensões, compatível com a coluna
+vetorial criada. O modelo de linguagem também foi trocado durante o teste,
+de `gemini-2.5-flash` para `gemini-3.5-flash-lite`, porque o anterior não
+estava mais disponível para contas novas. O n8n rodou localmente, em
+contêiner Docker, com um túnel público temporário para receber os webhooks
+do Telegram, e o Supabase foi acessado com a chave secreta atual do projeto.
+Nos testes reais de 31/12/2026, o relato de erro na emissão de boletos foi
+classificado com severidade alta, a aprovação e a rejeição humanas foram
+exercitadas pelos botões do Telegram, a mensagem curta foi recusada antes
+da chamada ao agente e as execuções ficaram gravadas na tabela de
+indicadores.
 
 ## 6. PLANOS FUTUROS E REFLEXÃO FINAL
 

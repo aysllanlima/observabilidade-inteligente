@@ -111,7 +111,7 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-2.5-flash",
+        "modelName": "models/gemini-3.5-flash-lite",
         "options": {
           "temperature": 0.2
         }
@@ -178,7 +178,7 @@
       "id": "a9",
       "name": "Embeddings",
       "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
-      "typeVersion": 1.2,
+      "typeVersion": 1,
       "position": [
         500,
         720
@@ -259,30 +259,28 @@
       "parameters": {
         "chatId": "CONFIGURAR_CHAT_ID_DO_APROVADOR",
         "text": "=🔔 Validação humana necessária\n\nCategoria: {{ $json.categoria }} | Severidade: {{ $json.severidade }}\nResumo: {{ $json.resumo }}\nAção recomendada: {{ $json.acao_recomendada }}\nConfiança: {{ $json.confianca }}\n\n⏳ Sem decisão em 4h, o caso expira e é escalado (nenhuma ação é executada).",
-        "additionalFields": {
-          "replyMarkup": "inlineKeyboard",
-          "inlineKeyboard": {
-            "rows": [
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "✅ Aprovar",
-                      "additionalFields": {
-                        "url": "={{ $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'approved=true' }}"
-                      }
-                    },
-                    {
-                      "text": "🛑 Rejeitar",
-                      "additionalFields": {
-                        "url": "={{ $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'approved=false' }}"
-                      }
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Aprovar",
+                    "additionalFields": {
+                      "url": "={{ $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'approved=true' }}"
                     }
-                  ]
-                }
+                  },
+                  {
+                    "text": "🛑 Rejeitar",
+                    "additionalFields": {
+                      "url": "={{ $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'approved=false' }}"
+                    }
+                  }
+                ]
               }
-            ]
-          }
+            }
+          ]
         }
       },
       "id": "a13",

@@ -1,14 +1,14 @@
 # Exemplos de teste (entrada → comportamento esperado)
 
-> **Casos planejados**, com o comportamento esperado. Não são execuções reais:
-> depois de configurar as credenciais, rode cada caso e cole a saída real.
-> Se divergir do esperado, ajuste o prompt de sistema.
+> Casos 1, 4 e 5 executados de verdade em 31/12/2026, com as saídas reais
+> coladas abaixo. Os casos 2, 3 e 6 seguem como roteiro de teste.
 
 ## Caso 1 - Indisponibilidade com ação relevante (caminho completo)
 
 **Entrada no Telegram:**
-> O fluxo de emissão de boletos parou de responder desde as 9h e os clientes
-> estão reclamando que o boleto não chega.
+> Os clientes estão recebendo erro ao gerar boletos desde as 9h. O serviço
+> de emissão retorna timeout e alguns boletos não são criados. Preciso de
+> uma análise e de uma ação recomendada.
 
 **Esperado:**
 - Agente consulta a base (runbook de boletos + INC-001) e, se o MCP estiver
@@ -20,9 +20,13 @@
 - Após aprovar: resposta final ao solicitante + linha em `execucoes`
   (`desfecho = acao_aprovada`).
 
-**Saída real (preencher após o teste):**
+**Saída real (31/12/2026):**
 ```
-[colar aqui]
+Incidente classificado: errodeintegracao (severidade alta). Resumo: serviço
+de emissão degradado por timeouts do provedor externo, 42 itens represados
+desde as 09:00. Ação aprovada por validação humana e registrada. Linha
+gravada em execucoes com categoria erro_de_integracao, severidade alta e
+confiança 0.85.
 ```
 
 ## Caso 2 - Erro de integração, sem ação relevante imediata
@@ -37,7 +41,7 @@
 - Se a recomendação for só diagnóstico, segue sem aprovação; se recomendar
   trocar credencial/reexecutar em massa, pede validação humana.
 
-**Saída real (preencher após o teste):**
+**Saída real (não executado):**
 ```
 [colar aqui]
 ```
@@ -54,7 +58,7 @@
 - A resposta **não inventa** um procedimento.
 - Registro em `execucoes` com `contexto_suficiente = false`.
 
-**Saída real (preencher após o teste):**
+**Saída real (não executado):**
 ```
 [colar aqui]
 ```
@@ -69,9 +73,10 @@
 - Registro em `execucoes` com `desfecho = mensagem_invalida` e
   `etapa = validacao`.
 
-**Saída real (preencher após o teste):**
+**Saída real (31/12/2026):**
 ```
-[colar aqui]
+Entrada "oi": "Descrição muito curta. Descreva o sintoma, o serviço afetado
+e desde quando."
 ```
 
 ## Caso 5 - Rejeição na validação humana
@@ -82,9 +87,11 @@
 - Nenhuma ação é executada; solicitante recebe que a ação não foi aprovada e o
   caso foi escalado; `execucoes.desfecho = acao_rejeitada`.
 
-**Saída real (preencher após o teste):**
+**Saída real (31/12/2026):**
 ```
-[colar aqui]
+Classificação indisponibilidade, severidade alta, confiança 0.85. Após
+Rejeitar: "Ação NÃO aprovada na validação humana. Caso escalado para
+análise manual."
 ```
 
 ## Caso 6 - Expiração da validação humana (opcional, 4h ou limite menor em teste)
@@ -98,7 +105,7 @@ e restaure 4h depois).
   caso foi escalado; `execucoes.desfecho = aprovacao_expirada`,
   `aprovado = null` (expirar não é o mesmo que rejeitar).
 
-**Saída real (preencher após o teste):**
+**Saída real (não executado):**
 ```
 [colar aqui]
 ```
