@@ -111,28 +111,23 @@
     },
     {
       "parameters": {
-        "model": {
-          "__rl": true,
-          "value": "gpt-4o-mini",
-          "mode": "list",
-          "cachedResultName": "gpt-4o-mini"
-        },
+        "modelName": "models/gemini-2.5-flash",
         "options": {
           "temperature": 0.2
         }
       },
       "id": "a6",
       "name": "Modelo de linguagem",
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
         560,
         80
       ],
       "credentials": {
-        "openAiApi": {
+        "googlePalmApi": {
           "id": "CONFIGURAR",
-          "name": "OpenAI (configurar)"
+          "name": "Google Gemini (configurar)"
         }
       }
     },
@@ -177,21 +172,21 @@
     },
     {
       "parameters": {
-        "model": "text-embedding-3-small",
+        "modelName": "models/text-embedding-004",
         "options": {}
       },
       "id": "a9",
       "name": "Embeddings",
-      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
       "typeVersion": 1.2,
       "position": [
         500,
         720
       ],
       "credentials": {
-        "openAiApi": {
+        "googlePalmApi": {
           "id": "CONFIGURAR",
-          "name": "OpenAI (configurar)"
+          "name": "Google Gemini (configurar)"
         }
       }
     },
@@ -387,7 +382,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Monta a resposta ao usuário e o registro de indicadores da execução.\nconst c = $input.first().json;\nconst linhas = [\n  `🧭 Incidente classificado: ${c.categoria} (severidade ${c.severidade})`,\n  `Resumo: ${c.resumo}`,\n  c.evidencias?.length ? `Contexto recuperado:\\n- ${c.evidencias.join('\\n- ')}` : 'Contexto recuperado: nenhum documento relevante encontrado.',\n  `Ação recomendada: ${c.acao_recomendada}`,\n];\nif (c.precisa_aprovacao) linhas.push(c.desfecho === 'aprovacao_expirada' ? '⏳ A validação humana expirou sem decisão. Nenhuma ação foi executada; caso escalado para análise manual.' : (c.aprovado ? '✅ Ação aprovada por validação humana e registrada.' : '🛑 Ação NÃO aprovada na validação humana. Caso escalado para análise manual.'));\nif (!c.contexto_suficiente) linhas.push('⚠️ Contexto insuficiente na base de conhecimento — recomendo coletar mais detalhes ou escalar para um especialista.');\nreturn [{ json: {\n  chat_id: c.chat_id,\n  resposta: linhas.join('\\n\\n'),\n  registro: {\n    recebido_em: c.recebido_em,\n    categoria: c.categoria, severidade: c.severidade,\n    confianca: c.confianca, contexto_suficiente: c.contexto_suficiente,\n    precisou_aprovacao: Boolean(c.precisa_aprovacao),\n    aprovado: c.aprovado ?? null,\n    desfecho: c.desfecho ?? 'informativo',\n    duracao_ms: Date.now() - c.inicio_ms,\n    sucesso: true, erro: null, etapa: 'concluido',\n  },\n}}];"
+        "jsCode": "// Monta a resposta ao usuário e o registro de indicadores da execução.\nconst c = $input.first().json;\nconst linhas = [\n  `🧭 Incidente classificado: ${c.categoria} (severidade ${c.severidade})`,\n  `Resumo: ${c.resumo}`,\n  c.evidencias?.length ? `Contexto recuperado:\\n- ${c.evidencias.join('\\n- ')}` : 'Contexto recuperado: nenhum documento relevante encontrado.',\n  `Ação recomendada: ${c.acao_recomendada}`,\n];\nif (c.precisa_aprovacao) linhas.push(c.desfecho === 'aprovacao_expirada' ? '⏳ A validação humana expirou sem decisão. Nenhuma ação foi executada; caso escalado para análise manual.' : (c.aprovado ? '✅ Ação aprovada por validação humana e registrada.' : '🛑 Ação NÃO aprovada na validação humana. Caso escalado para análise manual.'));\nif (!c.contexto_suficiente) linhas.push('⚠️ Contexto insuficiente na base de conhecimento. Recomendo coletar mais detalhes ou escalar para um especialista.');\nreturn [{ json: {\n  chat_id: c.chat_id,\n  resposta: linhas.join('\\n\\n'),\n  registro: {\n    recebido_em: c.recebido_em,\n    categoria: c.categoria, severidade: c.severidade,\n    confianca: c.confianca, contexto_suficiente: c.contexto_suficiente,\n    precisou_aprovacao: Boolean(c.precisa_aprovacao),\n    aprovado: c.aprovado ?? null,\n    desfecho: c.desfecho ?? 'informativo',\n    duracao_ms: Date.now() - c.inicio_ms,\n    sucesso: true, erro: null, etapa: 'concluido',\n  },\n}}];"
       },
       "id": "a18",
       "name": "Montar resposta e registro",
@@ -507,12 +502,12 @@
     },
     {
       "parameters": {
-        "content": "## Observabilidade Inteligente\n1. Recrie/selecione as credenciais (Telegram, OpenAI ou Gemini, Supabase) — nenhuma vem no arquivo.\n2. Troque CONFIGURAR_CHAT_ID_DO_APROVADOR. MCP: suba mcp-server/ (npm install && npm start) e confira a URL — padrão http://host.docker.internal:3333/mcp (n8n em Docker, servidor no host). Se o n8n rodar fora do Docker, use http://localhost:3333/mcp.\n3. Confira na importação: parâmetros MCP Client Tool / Supabase Vector Store / Wait (método GET) na sua versão do n8n.\n4. Rode supabase/schema.sql e indexe conhecimento/ com ingestao/ingerir.mjs antes do primeiro teste.\n5. Ative o workflow de erros e selecione-o em Settings > Error Workflow.",
+        "content": "## Observabilidade Inteligente\n1. Recrie e selecione as credenciais: Telegram, Google Gemini e Supabase. Nenhuma vem no arquivo. O provedor escolhido é o Gemini: confira o modelo gemini-2.5-flash no nó Modelo de linguagem, o text-embedding-004 no nó Embeddings e a credencial Google Gemini nos dois nós.\n2. Troque CONFIGURAR_CHAT_ID_DO_APROVADOR. MCP: suba mcp-server/ (npm install && npm start) e confira a URL. O padrão é http://host.docker.internal:3333/mcp (n8n em Docker, servidor no host). Se o n8n rodar fora do Docker, use http://localhost:3333/mcp.\n3. Confira na importação: parâmetros MCP Client Tool, Supabase Vector Store e Wait (método GET) na sua versão do n8n.\n4. Rode supabase/schema-gemini-768.sql, que é o schema padrão com vector(768), e indexe conhecimento/ com EMBEDDING_PROVIDER=gemini e GEMINI_API_KEY usando ingestao/ingerir.mjs, antes do primeiro teste.\n5. Ative o workflow de erros e selecione-o em Settings, na opção Error Workflow.",
         "height": 260,
         "width": 520
       },
       "id": "a22",
-      "name": "Nota — confira na importação",
+      "name": "Nota: confira na importação",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [

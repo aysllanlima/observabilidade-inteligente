@@ -192,13 +192,19 @@ caracteres com sobreposição, gera os embeddings, grava os vetores com
 metadados, como fonte, categoria, serviço e data de ingestão, e pode ser
 executado novamente sem duplicar a base.
 
-Um detalhe de coerência que o projeto deixa explícito: a dimensão da coluna
-vetorial precisa acompanhar o modelo de embeddings. São 1536 dimensões para o
-`text-embedding-3-small`, da OpenAI, ou 768 dimensões para o
-`text-embedding-004`, do Google Gemini. Há um schema para cada opção, e a
-troca de provedor exige reindexação completa, porque vetores de modelos
-diferentes não são comparáveis. Ingestão e busca precisam usar o mesmo modelo
-e a mesma dimensão.
+O provedor de IA escolhido é o Google Gemini, com o modelo
+`gemini-2.5-flash` atuando como modelo de linguagem do agente e o
+`text-embedding-004` gerando os embeddings. Um detalhe de coerência que o
+projeto deixa explícito: a dimensão da coluna vetorial precisa acompanhar o
+modelo de embeddings. São 768 dimensões para o `text-embedding-004`, e por
+isso o schema padrão do projeto, `supabase/schema-gemini-768.sql`, usa
+`vector(768)`. A ingestão roda com `EMBEDDING_PROVIDER=gemini` e a chave da
+API do Gemini, criada no Google AI Studio, que tem cotas próprias e é
+separada da assinatura Google AI Pro do aplicativo. Como alternativa apenas
+citada, a OpenAI geraria vetores de 1536 dimensões e exigiria o schema
+alternativo e reindexação completa, porque vetores de modelos diferentes não
+são comparáveis. Ingestão e busca precisam usar o mesmo modelo e a mesma
+dimensão.
 
 ### 3.2 MCP (Model Context Protocol)
 
@@ -385,8 +391,9 @@ validação, teste e avaliação completa do projeto:
   `docs/parte-teorica.md`.
 - **Workflows do n8n:** arquivos JSON na pasta `workflow/` do repositório,
   principal e de erros, para importação com credenciais próprias.
-- **Base de dados:** scripts SQL na pasta `supabase/` do repositório, para
-  OpenAI com 1536 dimensões e para Gemini com 768 dimensões.
+- **Base de dados:** scripts SQL na pasta `supabase/` do repositório. O
+  padrão é o schema do Gemini, com 768 dimensões. O schema da OpenAI, com
+  1536 dimensões, fica apenas como alternativa.
 - **Servidor MCP:** código na pasta `mcp-server/` do repositório, somente
   leitura, com instruções de execução.
 
@@ -427,8 +434,8 @@ MODEL CONTEXT PROTOCOL. **Documentação oficial do protocolo**. Disponível em:
 N8N. **Documentação oficial, seção de IA e LangChain**. Disponível em:
 <https://docs.n8n.io/advanced-ai/>.
 
-OPENAI. **Documentação de APIs**. Disponível em:
-<https://platform.openai.com/docs>.
+GOOGLE. **Documentação da API do Gemini**. Disponível em:
+<https://ai.google.dev/gemini-api/docs>.
 
 OWASP. **Top 10 for LLM Applications**. Disponível em:
 <https://genai.owasp.org/llm-top-10/>.

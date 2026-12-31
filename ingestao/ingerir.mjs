@@ -4,19 +4,22 @@
 //
 // Uso:
 //   node ingestao/ingerir.mjs --dry-run        # só mostra os chunks (sem rede)
-//   OPENAI_API_KEY=... SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... \
-//     node ingestao/ingerir.mjs                # indexa de verdade
+//   EMBEDDING_PROVIDER=gemini GEMINI_API_KEY=... SUPABASE_URL=... \
+//     SUPABASE_SERVICE_ROLE_KEY=... node ingestao/ingerir.mjs
 //
 // Provedor de embeddings (EMBEDDING_PROVIDER):
-//   openai (padrão): text-embedding-3-small, 1536 dimensões -> vector(1536)
-//   gemini:          text-embedding-004,    768 dimensões  -> exige vector(768)
-//                    no schema (ver supabase/schema-gemini-768.sql) e o nó
-//                    Embeddings Google Gemini no workflow, na MESMA dimensão.
+//   gemini (padrão, escolhido): text-embedding-004, 768 dimensões, exige
+//                    vector(768) no schema padrão
+//                    supabase/schema-gemini-768.sql e o nó Embeddings Google
+//                    Gemini no workflow, na MESMA dimensão. A chave é a da
+//                    API do Gemini, do Google AI Studio.
+//   openai (alternativa): text-embedding-3-small, 1536 dimensões, exige
+//                    vector(1536) no schema alternativo supabase/schema.sql.
 // Trocar de provedor sem ajustar a dimensão quebra a inserção/busca.
 //
 // Idempotência: antes de inserir, apaga os documentos cuja metadata.fonte
 // pertence a esta pasta, para rodar de novo sem duplicar.
-// Segredos só por variáveis de ambiente — nunca neste arquivo/repositório.
+// Segredos só por variáveis de ambiente, nunca neste arquivo ou repositório.
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pastaConhecimento = join(raiz, 'conhecimento');
 const dryRun = process.argv.includes('--dry-run');
-const provedor = (process.env.EMBEDDING_PROVIDER || 'openai').toLowerCase();
+const provedor = (process.env.EMBEDDING_PROVIDER || 'gemini').toLowerCase();
 const DIMENSOES = { openai: 1536, gemini: 768 };
 if (!DIMENSOES[provedor]) {
   console.error(`EMBEDDING_PROVIDER inválido: ${provedor} (use openai ou gemini)`);

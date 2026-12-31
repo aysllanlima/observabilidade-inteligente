@@ -99,10 +99,10 @@ flowchart TD
 | Validar e normalizar | `code` | Limpa o texto, exige descrição mínima e marca o instante de início para o cálculo do tempo de processamento |
 | Mensagem válida? | `if` | Desvia mensagens curtas sem chamar a IA e registra a tentativa como mensagem inválida |
 | Agente de observabilidade | `agent` (LangChain) | Interpreta o relato, consulta as ferramentas, classifica e recomenda |
-| Modelo de linguagem | `lmChatOpenAi` | Modelo do agente: `gpt-4o-mini`, temperatura 0.2, para priorizar determinismo |
+| Modelo de linguagem | `lmChatGoogleGemini` | Modelo do agente: Google Gemini `gemini-2.5-flash`, temperatura 0.2, para priorizar determinismo. Confira o modelo e a credencial Google Gemini na importação |
 | Parser de saída estruturada | `outputParserStructured` | Força a resposta em JSON com schema (categoria, severidade, evidências, confiança), permitindo decisões automáticas no restante do fluxo |
 | Busca na base de conhecimento (RAG) | `vectorStoreSupabase` (retrieve-as-tool) | Recupera trechos de runbooks e incidentes por similaridade semântica |
-| Embeddings | `embeddingsOpenAi` | `text-embedding-3-small`, com 1536 dimensões |
+| Embeddings | `embeddingsGoogleGemini` | Google Gemini `text-embedding-004`, com 768 dimensões |
 | Ferramentas MCP de monitoramento | `mcpClientTool` | Expõe ao agente as 3 ferramentas somente leitura do servidor MCP incluído em [`mcp-server/`](mcp-server/README.md) |
 | Recuperar registro | `code` | Recupera o registro de indicadores depois da resposta no Telegram, cuja saída substitui o item. Sem este nó, a gravação em `execucoes` perderia os campos |
 | Interpretar classificação | `code` | Decide se o caso exige validação humana |
@@ -133,8 +133,8 @@ silenciosa.
 |---|---|
 | n8n (self-hosted) | Orquestração low-code, nós de IA (LangChain), controle condicional e guarda segura de credenciais |
 | Telegram Bot API | Interface de entrada, de resposta e de aprovação humana |
-| OpenAI `gpt-4o-mini` | Modelo de linguagem do agente, com temperatura 0.2. Pode ser trocado por outro provedor compatível com os nós de chat do n8n, ajustando o nó e a credencial |
-| OpenAI `text-embedding-3-small` | Geração de embeddings com 1536 dimensões. A coluna `vector(1536)` do SQL acompanha essa escolha |
+| Google Gemini `gemini-2.5-flash` | Modelo de linguagem do agente, com temperatura 0.2. Provedor escolhido do projeto. Confira o modelo disponível e a credencial Google Gemini na importação |
+| Google Gemini `text-embedding-004` | Geração de embeddings com 768 dimensões. A coluna `vector(768)` do schema padrão acompanha essa escolha |
 | Supabase (PostgreSQL e pgvector) | Base vetorial, função `match_documents`, tabela `execucoes` e visões de indicadores, com RLS ligada |
 | Servidor MCP incluído no repositório | Node.js com o SDK oficial do protocolo, transporte Streamable HTTP. Expõe `consultar_status_servico`, `listar_execucoes_recentes` e `verificar_saude_integracao`, todas somente leitura sobre dados de demonstração |
 | Documentos em `conhecimento/` | Fontes de conhecimento de demonstração, indexadas com chunking no Supabase |
@@ -166,19 +166,21 @@ Para subir o servidor MCP, execute `cd mcp-server && npm install && npm start`.
    nova, pois um simples restart mantém as variáveis antigas, e republique o
    workflow.
 
-2. Conta no Supabase com projeto criado, conta na OpenAI (ou no provedor
-   escolhido) e um bot do Telegram criado com o @BotFather.
+2. Conta no Supabase com projeto criado, chave da API do Gemini criada no
+   Google AI Studio e um bot do Telegram criado com o @BotFather.
 3. Node.js 18 ou superior para o servidor MCP incluído, na porta 3333.
 
 ### 5.2 Passo a passo
 
 1. **Banco de dados:** no SQL Editor do Supabase, execute
-   [`supabase/schema.sql`](supabase/schema.sql) inteiro. Ele cria a extensão
+   [`supabase/schema-gemini-768.sql`](supabase/schema-gemini-768.sql) inteiro,
+   que é o schema padrão do projeto, com `vector(768)` para os embeddings do
+   Gemini. Ele cria a extensão
    pgvector, a tabela `documents`, a função `match_documents`, a tabela
    `execucoes` e as visões de indicadores, com RLS ligada.
 2. **Indexação da base de conhecimento:** rode o script de ingestão incluído,
    que faz chunking, gera embeddings e grava no Supabase de forma idempotente:
-   `OPENAI_API_KEY=... SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node ingestao/ingerir.mjs`.
+   `EMBEDDING_PROVIDER=gemini GEMINI_API_KEY=... SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node ingestao/ingerir.mjs`.
    Antes, o comando `node ingestao/ingerir.mjs --dry-run` mostra os 12 chunks
    sem enviar nada. Confira com `select count(*) from public.documents;`,
    que deve retornar valor maior que zero. Detalhes e alternativa via
@@ -189,7 +191,7 @@ Para subir o servidor MCP, execute `cd mcp-server && npm install && npm start`.
    `workflow/observabilidade-inteligente-erros.workflow.json`.
 4. **Credenciais:** crie as credenciais no n8n, nunca no repositório.
    - Telegram Bot: token do @BotFather.
-   - OpenAI: chave de API.
+   - Google Gemini: chave da API do Gemini, criada no Google AI Studio.
    - Supabase: URL do projeto e **service_role key**, que fica somente no n8n.
 
    Selecione cada credencial nos nós correspondentes. O JSON traz apenas
@@ -343,33 +345,32 @@ de funcionamento do sistema.
    navegador antes de capturar. Nenhuma credencial, token ou dado pessoal
    pode aparecer.
 
-## 10. Custo estimado e alternativa Gemini
+## 10. Custo estimado e provedor de IA
 
-O pacote usa OpenAI por padrão, com `gpt-4o-mini` e
-`text-embedding-3-small`, mas nenhum dos dois é obrigatório.
+O provedor escolhido é o Google Gemini, com `gemini-2.5-flash` como modelo
+de linguagem do agente e `text-embedding-004` para os embeddings, com 768
+dimensões. Por isso o schema padrão é
+[`supabase/schema-gemini-768.sql`](supabase/schema-gemini-768.sql) e a
+ingestão roda com `EMBEDDING_PROVIDER=gemini` e `GEMINI_API_KEY`.
 
-1. **Custo OpenAI, em ordem de grandeza:** confira a tabela vigente.
-   `gpt-4o-mini` custa cerca de US$ 0,15 por 1 milhão de tokens de entrada e
-   US$ 0,60 por 1 milhão de tokens de saída. `text-embedding-3-small` custa
-   cerca de US$ 0,02 por 1 milhão de tokens. Um caso típico, com prompt,
-   contexto RAG e saída estruturada, fica na casa de frações de centavo de
-   dólar. Indexar a base de demonstração, com 12 chunks, é desprezível. O
-   gasto real depende de quantas vezes o agente chama ferramentas, com limite
-   de 8 iterações. Defina um teto de gasto na conta antes de testar.
-2. **Alternativa Gemini, sem chave OpenAI:** troque o nó de chat por Google
-   Gemini Chat Model (`lmChatGoogleGemini`) e o de embeddings por Embeddings
-   Google Gemini (`embeddingsGoogleGemini`, modelo `text-embedding-004`).
-   Atenção à coerência:
-   - `text-embedding-004` gera **768 dimensões**, e não 1536. Rode
-     [`supabase/schema-gemini-768.sql`](supabase/schema-gemini-768.sql) em vez
-     de `schema.sql` e reindexe com
-     `EMBEDDING_PROVIDER=gemini node ingestao/ingerir.mjs`.
-   - Ingestão e busca precisam usar o mesmo modelo e a mesma dimensão.
-     Vetores de modelos diferentes não são comparáveis.
-   - A chave é a da API do Gemini, do Google AI Studio, com cotas próprias. A
-     assinatura Google AI Pro do aplicativo Gemini não é a mesma coisa que
-     crédito ou cota de API. Confira limites e preços vigentes antes de
-     contar com gratuidade.
+1. **Chave e custo:** a chave é a da API do Gemini, criada no Google AI
+   Studio, com cotas e limites próprios. A assinatura Google AI Pro do
+   aplicativo Gemini é separada e não vira crédito ou cota de API. A API do
+   Gemini tem cota gratuita para uso de desenvolvimento, mas isso não é
+   promessa de gratuidade total: confira limites e preços vigentes no Google
+   AI Studio antes de testar e defina um teto de uso. Para este protótipo,
+   com base de demonstração de 12 chunks e poucos casos de teste, o consumo
+   esperado é pequeno. O gasto real depende de quantas vezes o agente chama
+   ferramentas, com limite de 8 iterações.
+2. **Coerência de dimensão:** `text-embedding-004` gera **768 dimensões**.
+   Ingestão e busca precisam usar o mesmo modelo e a mesma dimensão, pois
+   vetores de modelos diferentes não são comparáveis. Trocar de provedor
+   exige rodar o schema correspondente e reindexar a base inteira.
+3. **Alternativa OpenAI, apenas como referência:** quem preferir OpenAI pode
+   trocar os nós para `lmChatOpenAi` e `embeddingsOpenAi`, rodar
+   [`supabase/schema.sql`](supabase/schema.sql), com `vector(1536)`, e
+   reindexar com `EMBEDDING_PROVIDER=openai`. Não é o caminho usado neste
+   projeto.
 
 ## 11. Limitações conhecidas
 
@@ -400,8 +401,8 @@ Em transparência com quem avalia, registram-se os limites da versão atual:
 │   ├── observabilidade-inteligente.workflow.json        # fluxo principal
 │   └── observabilidade-inteligente-erros.workflow.json  # rede de segurança
 ├── supabase/
-│   ├── schema.sql                                       # pgvector 1536 (OpenAI)
-│   └── schema-gemini-768.sql                            # variante Gemini (768)
+│   ├── schema-gemini-768.sql                            # padrão: pgvector 768 (Gemini)
+│   └── schema.sql                                       # alternativa OpenAI (1536)
 ├── mcp-server/                                          # servidor MCP, somente leitura
 ├── ingestao/
 │   └── ingerir.mjs                                      # indexação da base RAG
@@ -423,8 +424,8 @@ Em transparência com quem avalia, registram-se os limites da versão atual:
   <https://docs.n8n.io/advanced-ai/>
 - Model Context Protocol: documentação oficial. Disponível em:
   <https://modelcontextprotocol.io/>
-- OpenAI: documentação de APIs. Disponível em:
-  <https://platform.openai.com/docs>
+- Google Gemini: documentação da API do Gemini. Disponível em:
+  <https://ai.google.dev/gemini-api/docs>
 - Supabase: documentação de banco de dados e vetores (pgvector). Disponível
   em: <https://supabase.com/docs/guides/database/extensions/pgvector>
 - PostgreSQL: documentação oficial. Disponível em:
