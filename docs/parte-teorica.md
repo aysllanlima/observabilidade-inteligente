@@ -168,7 +168,7 @@ metadados, como fonte, categoria, serviço e data de ingestão, e pode ser
 executado novamente sem duplicar a base.
 
 O provedor é o Google Gemini: `gemini-2.5-flash` no agente e
-`text-embedding-004` nos embeddings. A dimensão da coluna vetorial acompanha
+`gemini-embedding-001` nos embeddings. A dimensão da coluna vetorial acompanha
 o modelo: 768 dimensões, por isso o schema padrão
 (`supabase/schema-gemini-768.sql`) usa `vector(768)` e a ingestão roda com
 `EMBEDDING_PROVIDER=gemini`. A chave é da API do Gemini (Google AI Studio),

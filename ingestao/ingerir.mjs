@@ -75,12 +75,12 @@ async function embeddingOpenAI(texto) {
 }
 
 async function embeddingGemini(texto) {
-  const modelo = process.env.GEMINI_EMBEDDING_MODEL || 'text-embedding-004';
+  const modelo = process.env.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-001';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:embedContent`;
   const resp = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-    body: JSON.stringify({ content: { parts: [{ text: texto }] } }),
+    body: JSON.stringify({ content: { parts: [{ text: texto }] }, outputDimensionality: 768 }),
   });
   if (!resp.ok) throw new Error(`Gemini embeddings: HTTP ${resp.status} ${await resp.text()}`);
   return (await resp.json()).embedding.values;

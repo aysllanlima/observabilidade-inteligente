@@ -1,4 +1,4 @@
--- Schema Supabase (pgvector), variante Gemini: vector(768), text-embedding-004.
+-- Schema Supabase (pgvector), variante Gemini: vector(768), gemini-embedding-001.
 -- Rode no SQL Editor. Não rode junto com schema.sql (1536, OpenAI).
 
 create extension if not exists vector;

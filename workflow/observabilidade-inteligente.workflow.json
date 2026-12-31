@@ -172,7 +172,7 @@
     },
     {
       "parameters": {
-        "modelName": "models/text-embedding-004",
+        "modelName": "models/gemini-embedding-001",
         "options": {}
       },
       "id": "a9",

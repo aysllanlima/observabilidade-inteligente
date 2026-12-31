@@ -92,7 +92,7 @@ flowchart TD
 | Modelo de linguagem | `lmChatGoogleGemini` | Modelo do agente: Google Gemini `gemini-2.5-flash`, temperatura 0.2, para priorizar determinismo. Confira o modelo e a credencial Google Gemini na importação |
 | Parser de saída estruturada | `outputParserStructured` | Força a resposta em JSON com schema (categoria, severidade, evidências, confiança), permitindo decisões automáticas no restante do fluxo |
 | Busca na base de conhecimento (RAG) | `vectorStoreSupabase` (retrieve-as-tool) | Recupera trechos de runbooks e incidentes por similaridade semântica |
-| Embeddings | `embeddingsGoogleGemini` | Google Gemini `text-embedding-004`, com 768 dimensões |
+| Embeddings | `embeddingsGoogleGemini` | Google Gemini `gemini-embedding-001`, com 768 dimensões |
 | Ferramentas MCP de monitoramento | `mcpClientTool` | Expõe ao agente as 3 ferramentas somente leitura do servidor MCP incluído em [`mcp-server/`](mcp-server/README.md) |
 | Recuperar registro | `code` | Recupera o registro de indicadores depois da resposta no Telegram, cuja saída substitui o item. Sem este nó, a gravação em `execucoes` perderia os campos |
 | Interpretar classificação | `code` | Decide se o caso exige validação humana |
@@ -120,7 +120,7 @@ para nenhuma falha ficar silenciosa.
 | n8n (self-hosted) | Orquestração low-code, nós de IA (LangChain), controle condicional e guarda segura de credenciais |
 | Telegram Bot API | Interface de entrada, de resposta e de aprovação humana |
 | Google Gemini `gemini-2.5-flash` | Modelo de linguagem do agente, com temperatura 0.2. Provedor escolhido do projeto. Confira o modelo disponível e a credencial Google Gemini na importação |
-| Google Gemini `text-embedding-004` | Geração de embeddings com 768 dimensões. A coluna `vector(768)` do schema padrão acompanha essa escolha |
+| Google Gemini `gemini-embedding-001` | Geração de embeddings com 768 dimensões. A coluna `vector(768)` do schema padrão acompanha essa escolha |
 | Supabase (PostgreSQL e pgvector) | Base vetorial, função `match_documents`, tabela `execucoes` e visões de indicadores, com RLS ligada |
 | Servidor MCP incluído no repositório | Node.js com o SDK oficial do protocolo, transporte Streamable HTTP. Expõe `consultar_status_servico`, `listar_execucoes_recentes` e `verificar_saude_integracao`, todas somente leitura sobre dados de demonstração |
 | Documentos em `conhecimento/` | Fontes de conhecimento de demonstração, indexadas com chunking no Supabase |
@@ -298,7 +298,7 @@ funcionamento, não ruído.
 ## 10. Custo estimado e provedor de IA
 
 Provedor: Google Gemini, `gemini-2.5-flash` no agente e
-`text-embedding-004` (768 dimensões) nos embeddings. Por isso o schema
+`gemini-embedding-001` (768 dimensões) nos embeddings. Por isso o schema
 padrão é [`supabase/schema-gemini-768.sql`](supabase/schema-gemini-768.sql)
 e a ingestão roda com `EMBEDDING_PROVIDER=gemini`.
 
@@ -307,7 +307,7 @@ e a ingestão roda com `EMBEDDING_PROVIDER=gemini`.
    vira cota de API. Confira limites e preços vigentes e defina um teto de
    uso. Com 12 chunks e poucos casos de teste, o consumo esperado é pequeno;
    o gasto depende das chamadas a ferramentas (limite de 8 iterações).
-2. **Coerência de dimensão:** `text-embedding-004` gera **768 dimensões**.
+2. **Coerência de dimensão:** `gemini-embedding-001` gera **768 dimensões**.
    Ingestão e busca precisam usar o mesmo modelo e a mesma dimensão, pois
    vetores de modelos diferentes não são comparáveis. Trocar de provedor
    exige rodar o schema correspondente e reindexar a base inteira.
