@@ -15,6 +15,8 @@ A parte teórica está em [`docs/parte-teorica.md`](docs/parte-teorica.md).
 
 ---
 
+**Vídeo pitch:** https://drive.google.com/file/d/1r0ia3KRU_zRxNioQndmgjLZIKguhiwcO/view?usp=sharing
+
 ## 1. Problema e processo escolhido
 
 **Processo:** monitoramento e apoio operacional de aplicações low-code e
