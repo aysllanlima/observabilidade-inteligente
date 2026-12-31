@@ -83,15 +83,15 @@ de execução, a IA recomenda e a pessoa decide.
 
 O percurso completo de dados segue a sequência abaixo:
 
-1. **Entrada (Telegram Trigger).** Um membro da equipe envia ao bot a descrição
+a) **Entrada (Telegram Trigger).** Um membro da equipe envia ao bot a descrição
    do incidente em linguagem natural, por exemplo: "o fluxo de emissão de
    boletos parou de responder e os clientes estão reclamando".
-2. **Validação e normalização (nó Code).** A mensagem é limpa e validada.
+b) **Validação e normalização (nó Code).** A mensagem é limpa e validada.
    Texto vazio ou curto demais é devolvido com pedido de mais detalhes, sem
    gastar chamada de IA, e a tentativa fica registrada como mensagem inválida.
    O nó também registra o instante de início, usado depois no cálculo do
    tempo de processamento.
-3. **Agente de IA (AI Agent).** Um agente baseado em modelo de linguagem
+c) **Agente de IA (AI Agent).** Um agente baseado em modelo de linguagem
    recebe a descrição normalizada e um prompt de sistema que define seu papel:
    atuar como analista de observabilidade, consultar as fontes antes de
    concluir, classificar o incidente e recomendar ação apenas com base no que
@@ -99,27 +99,27 @@ O percurso completo de dados segue a sequência abaixo:
    conhecimento, por RAG sobre Supabase e pgvector, e as ferramentas expostas
    via MCP pelo servidor de monitoramento incluído no repositório, na pasta
    `mcp-server/`, somente leitura.
-4. **Classificação e recomendação estruturadas.** A saída do agente é forçada
+d) **Classificação e recomendação estruturadas.** A saída do agente é forçada
    a um formato estruturado em JSON, com categoria do incidente, severidade,
    resumo, evidências encontradas nas fontes, ação recomendada e indicador de
    confiança.
-5. **Validação humana.** Se a ação recomendada for relevante, como reiniciar
+e) **Validação humana.** Se a ação recomendada for relevante, como reiniciar
    um serviço, alterar uma configuração ou disparar uma comunicação externa,
    ou se a severidade for alta ou crítica, o fluxo pausa e envia a um
    aprovador, também pelo Telegram, o resumo do caso com botões de aprovar ou
    rejeitar. Nada é executado sem esse aval. O tempo limite de espera é de
    4 horas.
-6. **Execução ou encerramento.** Com a aprovação, a ação é registrada e, no
+f) **Execução ou encerramento.** Com a aprovação, a ação é registrada e, no
    protótipo, simulada. Sem aprovação, o caso é encerrado com o motivo
    registrado. Incidentes informativos, sem ação relevante, seguem direto para
    a resposta.
-7. **Resposta (Telegram).** Quem relatou o incidente recebe a classificação, o
+g) **Resposta (Telegram).** Quem relatou o incidente recebe a classificação, o
    contexto recuperado, a recomendação e o desfecho da validação.
-8. **Registro e indicadores (Supabase).** Cada execução grava uma linha na
+h) **Registro e indicadores (Supabase).** Cada execução grava uma linha na
    tabela `execucoes`, com horário, categoria, severidade, confiança, tempo de
    processamento, indicação de aprovação humana, desfecho e erro, quando
    houver. Sobre essa tabela, visões SQL calculam os indicadores do sistema.
-9. **Tratamento de erros.** Os nós críticos têm saída de erro dedicada.
+i) **Tratamento de erros.** Os nós críticos têm saída de erro dedicada.
    Falhas de API, de banco ou do modelo são capturadas, registradas com a
    etapa em que ocorreram e comunicadas sem derrubar o atendimento nem deixar
    o usuário sem resposta. Um segundo workflow, acionado por Error Trigger,
@@ -203,20 +203,20 @@ configurado para incluir.
 
 A IA atua em quatro atividades bem delimitadas:
 
-1. **Interpretação e classificação.** A partir da descrição livre do
+a) **Interpretação e classificação.** A partir da descrição livre do
    incidente, o agente classifica a ocorrência em categorias operacionais,
    como indisponibilidade, erro de integração, dados inconsistentes,
    desempenho e acesso ou permissão, e atribui severidade baixa, média, alta
    ou crítica. Classificar na entrada é o que permite priorizar e rotear o
    atendimento.
-2. **Síntese contextualizada.** Com os trechos recuperados pelo RAG e, quando
+b) **Síntese contextualizada.** Com os trechos recuperados pelo RAG e, quando
    útil, com dados das ferramentas MCP, o agente resume o que se sabe:
    sintomas, ocorrências semelhantes anteriores e o procedimento recomendado
    no runbook.
-3. **Recomendação de ação.** O agente propõe o próximo passo, sempre amarrado
+c) **Recomendação de ação.** O agente propõe o próximo passo, sempre amarrado
    às fontes. Ele não executa diretamente ações relevantes. Ele recomenda, e a
    decisão é humana.
-4. **Autoavaliação de confiança.** A saída estruturada inclui um nível de
+d) **Autoavaliação de confiança.** A saída estruturada inclui um nível de
    confiança e as evidências utilizadas. Confiança baixa ou contexto
    insuficiente disparam o caminho conservador, que é pedir mais informações
    ou escalar para um especialista, em vez de responder com falsa segurança.
@@ -232,30 +232,30 @@ com base no que foi recuperado.
 
 Os cuidados adotados:
 
-1. **Informação insuficiente.** Quando a busca vetorial não encontra contexto
+a) **Informação insuficiente.** Quando a busca vetorial não encontra contexto
    relevante, ou quando a confiança do agente é baixa, o fluxo não força uma
    resposta. Ele informa a limitação, pede mais detalhes a quem relatou e
    registra o caso como sem contexto suficiente. Esse registro, aliás, vira
    insumo para melhorar a base de conhecimento.
-2. **Tratamento de erros.** Chamadas externas (Telegram, modelo, Supabase,
+b) **Tratamento de erros.** Chamadas externas (Telegram, modelo, Supabase,
    MCP) podem falhar por rede, limite de uso ou indisponibilidade. Os nós
    críticos têm saída de erro dedicada, com registro e mensagem ao usuário.
    Depois da importação, confira o retry nesses nós e configure retry com
    intervalo onde a versão permitir. Um workflow com Error Trigger captura o
    que escapar e alerta o responsável, sem falha silenciosa.
-3. **Supervisão humana.** A automação recomenda e quem decide é a pessoa.
+c) **Supervisão humana.** A automação recomenda e quem decide é a pessoa.
    Ações relevantes e incidentes de severidade alta ou crítica pausam o fluxo
    até um aprovador responder no Telegram, com tempo limite de espera de
    4 horas. Rejeição e expiração são desfechos distintos e registrados como
    tal. Nos dois casos nada é executado e o caso é escalado, mas só a
    rejeição é decisão humana.
-4. **Proteção de credenciais.** Tokens do Telegram e chaves do modelo de IA e
+d) **Proteção de credenciais.** Tokens do Telegram e chaves do modelo de IA e
    do Supabase ficam nas credenciais do n8n, nunca escritos nos nós nem no
    repositório. O workflow exportado não contém segredos, e o `.gitignore`
    bloqueia arquivos de ambiente. Essa prática segue as orientações da OWASP
    para aplicações com IA generativa, que tratam vazamento de credenciais e de
    dados sensíveis como riscos centrais.
-5. **Riscos específicos de IA (OWASP).** Além dos riscos clássicos, aplicações
+e) **Riscos específicos de IA (OWASP).** Além dos riscos clássicos, aplicações
    com LLM têm ameaças próprias. As mais relevantes aqui são a injeção de
    prompt, em que um texto malicioso tenta fazer o agente ignorar suas regras,
    e a confiança excessiva na saída do modelo. As mitigações adotadas são
@@ -263,13 +263,13 @@ Os cuidados adotados:
    como instruções, validar a saída estruturada antes de usá-la, restringir
    as ferramentas MCP expostas a somente leitura e manter a validação humana
    como última barreira.
-6. **Qualidade da base de conhecimento.** O RAG é tão bom quanto os documentos
+f) **Qualidade da base de conhecimento.** O RAG é tão bom quanto os documentos
    que indexa. Runbooks desatualizados produzem recomendações desatualizadas
    com aparência de autoridade. Por isso os documentos carregam metadados,
    como categoria, serviço e data, e a evolução natural do sistema inclui
    revisão periódica da base e medição de quais documentos são mais
    recuperados.
-7. **Minimização de dados.** O relato enviado ao modelo deve conter somente o
+g) **Minimização de dados.** O relato enviado ao modelo deve conter somente o
    necessário para classificar o incidente. Dados pessoais de clientes não
    devem ser enviados ao bot nem gravados na base de conhecimento, e a tabela
    `execucoes` guarda apenas metadados do caso.
@@ -317,28 +317,28 @@ Na prática da LGPD, o protótipo usa apenas dados fictícios e rotulados. O rel
 
 Em um ambiente real, o sistema evoluiria nestas frentes:
 
-1. **Base de conhecimento real e ingestão contínua.** Os runbooks fictícios
+a) **Base de conhecimento real e ingestão contínua.** Os runbooks fictícios
    dariam lugar à documentação real da equipe. Novos incidentes resolvidos
    virariam documentos indexados, fechando o ciclo em que cada falha torna o
    sistema mais capaz de lidar com a próxima. Fontes adicionais, como logs de
    execução, tickets de suporte e páginas de status de fornecedores,
    entrariam como novos documentos ou novas ferramentas MCP.
-2. **Agentes especializados.** O passo seguinte seria especialização, com um
+b) **Agentes especializados.** O passo seguinte seria especialização, com um
    agente triador, um agente investigador com acesso a mais ferramentas e um
    agente comunicador para atualizar os envolvidos, cada um com permissões
    próprias. A validação humana continuaria, mas poderia ser calibrada por
    histórico: ações repetidamente aprovadas sem alteração são candidatas a
    automação completa, com auditoria.
-3. **Painel de indicadores e alertas sobre o próprio sistema.** As visões SQL
+c) **Painel de indicadores e alertas sobre o próprio sistema.** As visões SQL
    atuais alimentariam um painel, no próprio Supabase ou em uma ferramenta de
    BI, com alertas sobre o sistema de monitoramento. Se a taxa de casos sem
    contexto subir, a base de conhecimento precisa de atenção. Se o tempo de
    processamento crescer, alguma integração está degradando.
-4. **Segurança reforçada.** Controle de quem pode falar com o bot, por lista
+d) **Segurança reforçada.** Controle de quem pode falar com o bot, por lista
    de usuários autorizados, registro de auditoria das aprovações com
    autenticação do aprovador, rotação de credenciais e testes de injeção de
    prompt antes de cada mudança no prompt de sistema.
-5. **Execução real de ações aprovadas.** Substituição do nó de simulação por
+e) **Execução real de ações aprovadas.** Substituição do nó de simulação por
    chamadas reais às APIs internas, mantendo a validação humana antes de cada
    ação relevante e o registro completo do desfecho.
 
