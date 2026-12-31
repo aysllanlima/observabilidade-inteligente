@@ -253,35 +253,35 @@ Prints dos testes reais de 31/12/2026, salvos como arquivos em
 
 Workflow principal no n8n, em duas partes:
 
-![Workflow principal, parte 1](docs/evidencias/01-workflow-parte1.png)
+![Workflow principal, parte 1](docs/evidencias/01-workflow-parte1.jpg)
 
-![Workflow principal, parte 2](docs/evidencias/01-workflow-parte2.png)
+![Workflow principal, parte 2](docs/evidencias/01-workflow-parte2.jpg)
 
 Validação humana com botões e resposta após aprovação:
 
-![Botões de aprovação](docs/evidencias/02-aprovacao-botoes.png)
+![Botões de aprovação](docs/evidencias/02-aprovacao-botoes.jpg)
 
-![Resposta após aprovação](docs/evidencias/03-resposta-aprovada.png)
+![Resposta após aprovação](docs/evidencias/03-resposta-aprovada.jpg)
 
 Rejeição na validação humana:
 
-![Botões no caso de rejeição](docs/evidencias/04-rejeicao-botoes.png)
+![Botões no caso de rejeição](docs/evidencias/04-rejeicao-botoes.jpg)
 
-![Resposta após rejeição](docs/evidencias/05-resposta-rejeitada.png)
+![Resposta após rejeição](docs/evidencias/05-resposta-rejeitada.jpg)
 
 Mensagem inválida recusada antes da IA:
 
-![Mensagem inválida](docs/evidencias/06-mensagem-invalida.png)
+![Mensagem inválida](docs/evidencias/06-mensagem-invalida.jpg)
 
 Execuções registradas e indicadores no Supabase:
 
-![Tabela de execuções](docs/evidencias/07-supabase-execucoes.png)
+![Tabela de execuções](docs/evidencias/07-supabase-execucoes.jpg)
 
-![Indicadores resumidos](docs/evidencias/08-supabase-indicadores.png)
+![Indicadores resumidos](docs/evidencias/08-supabase-indicadores.jpg)
 
 Servidor MCP em execução:
 
-![Servidor MCP](docs/evidencias/09-servidor-mcp.png)
+![Servidor MCP](docs/evidencias/09-servidor-mcp.jpg)
 
 ## 8. Indicadores de funcionamento
 
