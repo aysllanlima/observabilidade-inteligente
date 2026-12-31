@@ -7,8 +7,7 @@ consulta ferramentas de monitoramento via MCP, classifica a ocorrência,
 recomenda uma ação com base nas fontes e só executa passos relevantes depois
 de **validação humana**. Cada execução fica registrada, com indicadores.
 
-A parte teórica está em [`docs/parte-teorica.md`](docs/parte-teorica.md) e o
-roteiro do vídeo pitch em [`docs/roteiro-pitch.md`](docs/roteiro-pitch.md).
+A parte teórica está em [`docs/parte-teorica.md`](docs/parte-teorica.md).
 
 > Os documentos de `conhecimento/` são fictícios, para demonstração. As
 > saídas da seção 6 foram obtidas em teste real em 31/12/2026, com n8n
@@ -255,8 +254,7 @@ fabricada. Salve cada print como PNG em `docs/evidencias/` e referencie por
 editor do GitHub: o endereço gerado é temporário, expira e o print some na
 avaliação (foi o desconto do trabalho anterior). Ao final, confira em janela
 anônima se cada imagem carrega e abre. Antes de capturar, tela limpa, sem
-credencial nem dado pessoal. Passo a passo em
-[`docs/evidencias/README.md`](docs/evidencias/README.md).
+credencial nem dado pessoal.
 
 <!-- Descomentar após salvar os prints em docs/evidencias/ -->
 <!-- ![Workflow principal no n8n](docs/evidencias/01-workflow-n8n.png) -->
@@ -367,7 +365,6 @@ e a ingestão roda com `EMBEDDING_PROVIDER=gemini`.
 │   └── exemplos-teste.md                                # casos de teste
 └── docs/
     ├── parte-teorica.md / .pdf
-    ├── roteiro-pitch.md
     └── evidencias/                                      # prints reais, como arquivos
 ```
 

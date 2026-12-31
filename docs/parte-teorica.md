@@ -344,8 +344,7 @@ Em um ambiente real, o sistema evoluiria nestas frentes:
 
 - **Repositório do projeto (GitHub):**
   https://github.com/aysllanlima/observabilidade-inteligente
-- **Vídeo pitch demonstrativo:** [preencher com o link do vídeo, público ou
-  não listado, testado em janela anônima]
+- **Vídeo pitch demonstrativo:** link enviado junto com a entrega no portal da disciplina
 - **Parte teórica:** este documento, também disponível no repositório em
   `docs/parte-teorica.md`.
 - **Workflows do n8n:** arquivos JSON na pasta `workflow/` do repositório,
